@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.mulesoft.connectivity.tiktokads</groupId>
+    <artifactId>tiktokads-parent</artifactId>
+    <version>0.0.3-SNAPSHOT</version>
+    <name>tiktokads-connector</name>
+    <packaging>pom</packaging>
+
+    <parent>
+        <!--  Parent pom documentation https://github.com/mulesoft/interpreted-connectivity-connector-parent-pom/tree/master/interpreted-connectivity-parent -->
+        <groupId>com.mulesoft.connectivity</groupId>
+        <artifactId>interpreted-connectivity-parent</artifactId>
+        <version>1.5.1</version>
+    </parent>
+
+    <properties>
+        <!--TODO (nicomz) this should be the same that tooling uses to create a connector -->
+        <connector.name>tiktokads</connector.name>
+        <!-- This property can disable the validateConnectorModel from connectivity-flow-maven-plugin -->
+        <skipFlowModelValidation>false</skipFlowModelValidation>
+    </properties>
+
+    <modules>
+            <module>tiktokads-connectivity-model</module>
+            <module>tiktokads-flow-connector-model</module>
+            <module>tiktokads-anypoint-connector-model</module>
+    </modules>
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself. -->
+                <plugin>
+                    <groupId>org.eclipse.m2e</groupId>
+                    <artifactId>lifecycle-mapping</artifactId>
+                    <version>1.0.0</version>
+                    <configuration>
+                        <lifecycleMappingMetadata>
+                            <pluginExecutions>
+                                <pluginExecution>
+                                    <pluginExecutionFilter>
+                                        <groupId>org.mule.weave</groupId>
+                                        <artifactId>data-weave-maven-plugin</artifactId>
+                                        <versionRange>[1.0,)</versionRange>
+                                        <goals>
+                                            <goal>compile</goal>
+                                            <goal>initialize</goal>
+                                        </goals>
+                                    </pluginExecutionFilter>
+                                    <action>
+                                        <execute/>
+                                    </action>
+                                </pluginExecution>
+                                <pluginExecution>
+                                    <pluginExecutionFilter>
+                                        <groupId>com.mulesoft.connectivity</groupId>
+                                        <artifactId>connectivity-mule-maven-plugin</artifactId>
+                                        <versionRange>[1.0,)</versionRange>
+                                        <goals>
+                                            <goal>validateConnectorModel</goal>
+                                        </goals>
+                                    </pluginExecutionFilter>
+                                    <action>
+                                        <execute/>
+                                    </action>
+                                </pluginExecution>
+                                <pluginExecution>
+                                    <pluginExecutionFilter>
+                                        <groupId>org.mule.tools.maven</groupId>
+                                        <artifactId>exchange-mule-maven-plugin</artifactId>
+                                        <versionRange>[1.0,)</versionRange>
+                                        <goals>
+                                            <goal>exchange-pre-deploy</goal>
+                                        </goals>
+                                    </pluginExecutionFilter>
+                                    <action>
+                                        <ignore/>
+                                    </action>
+                                </pluginExecution>
+                            </pluginExecutions>
+                        </lifecycleMappingMetadata>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>com.mulesoft.connectors.maven</groupId>
+                <artifactId>connector-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.mule.weave</groupId>
+                <artifactId>data-weave-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

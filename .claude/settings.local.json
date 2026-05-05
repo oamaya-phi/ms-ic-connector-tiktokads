@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(javap -c -p /tmp/com/mulesoft/connectivity/tooling/lsp/application/utils/UriUtils.class)",
+      "Bash(javap -c -p /tmp/com/mulesoft/connectivity/tooling/lsp/application/usecases/indexing/impl/DefaultGetIndexedElements.class)"
+    ]
+  }
+}

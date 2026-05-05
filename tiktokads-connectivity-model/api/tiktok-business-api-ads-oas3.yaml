@@ -1,0 +1,4485 @@
+openapi: 3.0.3
+info:
+  title: TikTok for Business API — Ads
+  description: "## TikTok for Business API v1.3 — Ads Suite\n\nSpec completo de los endpoints de la suite de **Ads** de TikTok\
+    \ for Business API.\nCubre la jerarquía completa: **Campaign → Ad Group → Ad**.\n\n### Jerarquía de objetos\n```\nAdvertiser\n\
+    └── Campaign          (objetivo, presupuesto global)\n    └── Ad Group      (segmentación, puja, placement, schedule)\n\
+    \        └── Ad        (creatividad, copy, CTA, URL de destino)\n```\n\n### Autenticación\nTodos los endpoints requieren\
+    \ el header `Access-Token` con un token OAuth 2.0 válido.\n\n**Flujo de obtención:**\n1. Registrar app en https://business-api.tiktok.com/portal\n\
+    2. Completar el flujo OAuth para obtener un `auth_code`\n3. Intercambiar el código en `POST /open_api/v1.3/oauth2/access_token/`\n\
+    \n**Vigencia:** Access token válido por **24 horas** · Refresh token válido por **1 año**\n\n### Códigos de respuesta\
+    \ comunes\n| code | Significado |\n|------|-------------|\n| 0 | Éxito |\n| 40001 | Parámetro requerido faltante |\n|\
+    \ 40002 | Valor de parámetro inválido |\n| 40100 | Token inválido o expirado |\n| 40200 | Permiso denegado |\n| 40300\
+    \ | Recurso no encontrado |\n| 50000 | Error interno del servidor |\n\n### Notas generales\n- El body de todos los `POST`\
+    \ debe ser `application/json`.\n- Las rutas llevan diagonal al final (`/`).\n- Los IDs son `string` (no `integer`), aunque\
+    \ contengan sólo dígitos.\n- Los tiempos se expresan como `\"YYYY-MM-DD HH:MM:SS\"` en UTC.\n"
+  version: '1.3'
+  contact:
+    name: TikTok for Business API
+    url: https://business-api.tiktok.com/portal/docs
+servers:
+- url: https://business-api.tiktok.com
+  description: Producción
+tags:
+- name: Campaigns
+  description: Gestión de campañas publicitarias (nivel superior de la jerarquía).
+- name: Ad Groups
+  description: Gestión de grupos de anuncios — segmentación, puja y schedule.
+- name: Ads
+  description: Gestión de anuncios individuales y sus creatividades.
+- name: Advertisers
+  description: Obtención de cuentas de advertiser autorizadas.
+- name: Assets - Video
+  description: Gestión de assets de video para ads.
+- name: Assets - Image
+  description: Gestión de assets de imagen para ads.
+- name: Identities
+  description: Obtención de identidades TikTok para Spark Ads.
+security:
+- AccessToken: []
+paths:
+  /open_api/v1.3/campaign/create/:
+    post:
+      tags:
+      - Campaigns
+      summary: Campaign Create
+      description: 'Crea una nueva campaña publicitaria para un advertiser.
+
+        Define el objetivo de la campaña y el presupuesto global.
+
+        '
+      operationId: campaignCreate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignCreateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              objective_type: TRAFFIC
+              campaign_name: Campaña Verano 2024
+              budget_optimize_on: true
+              budget_mode: BUDGET_MODE_DAY
+              budget: 100.0
+      responses:
+        '200':
+          description: Campaña creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignCreateResponse'
+              example:
+                code: 0
+                message: OK
+                request_id: 20240101120000ABCDEF
+                data:
+                  campaign_id: '7012345678901234300'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/campaign/get/:
+    get:
+      tags:
+      - Campaigns
+      summary: Campaign Get
+      description: 'Devuelve una lista paginada de campañas que coincidan con los filtros indicados.
+
+        '
+      operationId: campaignGet
+      parameters:
+      - $ref: '#/components/parameters/AdvertiserId'
+      - name: filtering
+        in: query
+        required: false
+        description: 'Objeto JSON con condiciones de filtrado opcionales.
+
+          Campos disponibles:
+
+          - `campaign_ids` (array of string): IDs de campañas específicas
+
+          - `primary_status` (string): `PRIMARY_STATUS_ALL` | `PRIMARY_STATUS_ENABLE` | `PRIMARY_STATUS_DISABLE` | `PRIMARY_STATUS_NOT_DELETE`
+
+          - `campaign_name` (string): búsqueda parcial por nombre
+
+          - `objective_type` (string): filtrar por objetivo
+
+          '
+        schema:
+          type: string
+        example: '{"primary_status":"PRIMARY_STATUS_ENABLE"}'
+      - $ref: '#/components/parameters/Fields'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      - name: exclude_field_types_in_response
+        in: query
+        required: false
+        description: 'Excluye campos con ciertos tipos de valor de la respuesta. Ej: `["NULL_FIELD"]` omite campos nulos.'
+        schema:
+          type: string
+        example: '["NULL_FIELD"]'
+      responses:
+        '200':
+          description: Lista de campañas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignGetResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/campaign/update/:
+    post:
+      tags:
+      - Campaigns
+      summary: Campaign Update
+      description: 'Actualiza los campos de una campaña existente.
+
+        Solo se actualizan los campos incluidos en el body.
+
+        '
+      operationId: campaignUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              campaign_id: '7012345678901234300'
+              campaign_name: Campaña Verano 2024 — v2
+              budget: 200.0
+      responses:
+        '200':
+          description: Campaña actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignUpdateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/campaign/status/update/:
+    post:
+      tags:
+      - Campaigns
+      summary: Campaign Status Update
+      description: 'Cambia el estado operativo (habilitar / pausar / eliminar) de una o varias campañas.
+
+        Hasta **20 campaign IDs** por solicitud.
+
+        '
+      operationId: campaignStatusUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignStatusUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              campaign_ids:
+              - '7012345678901234300'
+              operation_status: DISABLE
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignStatusUpdateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/adgroup/create/:
+    post:
+      tags:
+      - Ad Groups
+      summary: Ad Group Create
+      description: 'Crea un nuevo grupo de anuncios dentro de una campaña existente.
+
+        Define placement, segmentación de audiencia, puja y schedule.
+
+        '
+      operationId: adgroupCreate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdGroupCreateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              campaign_id: '7012345678901234300'
+              adgroup_name: Ad Group — Mujeres 18-34 MX
+              placement_type: PLACEMENT_TYPE_NORMAL
+              placements:
+              - PLACEMENT_TIKTOK
+              promotion_type: WEBSITE
+              optimization_goal: CLICK
+              bid_type: BID_TYPE_CUSTOM
+              bid_price: 0.5
+              budget_mode: BUDGET_MODE_DAY
+              budget: 50.0
+              schedule_type: SCHEDULE_START_END
+              schedule_start_time: '2024-06-01 00:00:00'
+              schedule_end_time: '2024-08-31 23:59:59'
+              landing_page_url: https://example.com/landing
+              age_groups:
+              - AGE_18_24
+              - AGE_25_34
+              gender: GENDER_FEMALE
+              location_ids:
+              - MX
+              billing_event: CPC
+      responses:
+        '200':
+          description: Ad group creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdGroupCreateResponse'
+              example:
+                code: 0
+                message: OK
+                request_id: 20240101120000ABCDEF
+                data:
+                  adgroup_id: '7012345678901234400'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/adgroup/get/:
+    get:
+      tags:
+      - Ad Groups
+      summary: Ad Group Get
+      description: 'Devuelve una lista paginada de ad groups que coincidan con los filtros indicados.
+
+        '
+      operationId: adgroupGet
+      parameters:
+      - $ref: '#/components/parameters/AdvertiserId'
+      - name: filtering
+        in: query
+        required: false
+        description: 'Objeto JSON con condiciones de filtrado opcionales.
+
+          Campos disponibles:
+
+          - `adgroup_ids` (array of string)
+
+          - `campaign_ids` (array of string)
+
+          - `primary_status` (string): `PRIMARY_STATUS_ALL` | `PRIMARY_STATUS_ENABLE` | `PRIMARY_STATUS_DISABLE` | `PRIMARY_STATUS_NOT_DELETE`
+
+          - `adgroup_name` (string): búsqueda parcial
+
+          - `objective_type` (string)
+
+          - `billing_event` (string)
+
+          - `placement` (string)
+
+          '
+        schema:
+          type: string
+        example: '{"campaign_ids":["7012345678901234300"]}'
+      - $ref: '#/components/parameters/Fields'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Lista de ad groups
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdGroupGetResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/adgroup/update/:
+    post:
+      tags:
+      - Ad Groups
+      summary: Ad Group Update
+      description: 'Actualiza los campos de un ad group existente.
+
+        Solo se actualizan los campos incluidos en el body.
+
+        '
+      operationId: adgroupUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdGroupUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              adgroup_id: '7012345678901234400'
+              adgroup_name: Ad Group — Mujeres 18-34 MX v2
+              budget: 75.0
+              bid_price: 0.6
+      responses:
+        '200':
+          description: Ad group actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdGroupUpdateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/adgroup/status/update/:
+    post:
+      tags:
+      - Ad Groups
+      summary: Ad Group Status Update
+      description: 'Cambia el estado operativo de uno o varios ad groups.
+
+        Hasta **20 adgroup IDs** por solicitud.
+
+        '
+      operationId: adgroupStatusUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdGroupStatusUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              adgroup_ids:
+              - '7012345678901234400'
+              operation_status: ENABLE
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdGroupStatusUpdateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/ad/create/:
+    post:
+      tags:
+      - Ads
+      summary: Ad Create
+      description: 'Crea uno o más anuncios dentro de un ad group existente.
+
+        Hasta **20 ads** por solicitud.
+
+        '
+      operationId: adCreate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdCreateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              adgroup_id: '7012345678901234400'
+              creatives:
+              - ad_name: Ad Verano — Video Principal
+                ad_format: SINGLE_VIDEO
+                ad_text: ¡No te pierdas nuestra oferta de verano!
+                landing_page_url: https://example.com/verano
+                display_name: Mi Marca
+                video_id: v10033g50024n5jn7eg0
+                call_to_action: SHOP_NOW
+                creative_type: ORIGINAL
+      responses:
+        '200':
+          description: Ads creados exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdCreateResponse'
+              example:
+                code: 0
+                message: OK
+                request_id: 20240101120000ABCDEF
+                data:
+                  ad_ids:
+                  - '7012345678901234500'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/ad/get/:
+    get:
+      tags:
+      - Ads
+      summary: Ad Get
+      description: 'Devuelve una lista paginada de anuncios que coincidan con los filtros indicados.
+
+        '
+      operationId: adGet
+      parameters:
+      - $ref: '#/components/parameters/AdvertiserId'
+      - name: filtering
+        in: query
+        required: false
+        description: 'Objeto JSON con condiciones de filtrado opcionales.
+
+          Campos disponibles:
+
+          - `ad_ids` (array of string): IDs de anuncios específicos
+
+          - `adgroup_ids` (array of string)
+
+          - `campaign_ids` (array of string)
+
+          - `primary_status` (string): `PRIMARY_STATUS_ALL` | `PRIMARY_STATUS_ENABLE` | `PRIMARY_STATUS_DISABLE` | `PRIMARY_STATUS_NOT_DELETE`
+
+          - `ad_name` (string): búsqueda parcial
+
+          '
+        schema:
+          type: string
+        example: '{"adgroup_ids":["7012345678901234400"]}'
+      - $ref: '#/components/parameters/Fields'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Lista de anuncios
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdGetResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/ad/update/:
+    post:
+      tags:
+      - Ads
+      summary: Ad Update
+      description: 'Actualiza los campos de creatividad de uno o más anuncios existentes.
+
+        Hasta **20 ads** por solicitud. Solo se actualizan los campos incluidos.
+
+        '
+      operationId: adUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              adgroup_id: '7012345678901234400'
+              creatives:
+              - ad_id: '7012345678901234500'
+                ad_name: Ad Verano — Video Principal v2
+                ad_text: ¡La mejor oferta del año te espera!
+                call_to_action: BUY_NOW
+      responses:
+        '200':
+          description: Ads actualizados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdUpdateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/ad/status/update/:
+    post:
+      tags:
+      - Ads
+      summary: Ad Status Update
+      description: 'Cambia el estado operativo de uno o varios anuncios.
+
+        Hasta **20 ad IDs** por solicitud.
+
+        '
+      operationId: adStatusUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdStatusUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              ad_ids:
+              - '7012345678901234500'
+              operation_status: DISABLE
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdStatusUpdateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/oauth2/advertiser/get/:
+    get:
+      tags:
+      - Advertisers
+      summary: Get advertisers
+      description: 'Devuelve la lista de cuentas de advertiser autorizadas para la app.
+
+
+        Se usa tras completar el flujo OAuth para obtener los `advertiser_id` disponibles.
+
+        Requiere `app_id` y `secret` como query params, más el header `Access-Token` estándar.'
+      operationId: getAdvertisers
+      parameters:
+      - name: app_id
+        in: query
+        required: true
+        description: ID de la app registrada en TikTok for Business.
+        schema:
+          type: string
+        example: '1234567890123456789'
+      - name: secret
+        in: query
+        required: true
+        description: App secret de la app registrada.
+        schema:
+          type: string
+        example: your_app_secret
+      responses:
+        '200':
+          description: Lista de advertisers autorizados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdvertiserGetResponse'
+              example:
+                code: 0
+                message: OK
+                request_id: 20240101120000ABCDEF
+                data:
+                  list:
+                  - advertiser_id: '7012345678901234689'
+                    advertiser_name: Mi Empresa S.A.
+                    timezone: America/Mexico_City
+                    currency: MXN
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/file/video/ad/search/:
+    get:
+      tags:
+      - Assets - Video
+      summary: Search video assets
+      description: 'Busca y lista assets de video del advertiser. Los filtros se
+        envían como un objeto JSON serializado en el query param `filtering`.'
+      operationId: searchVideoAssets
+      parameters:
+      - $ref: '#/components/parameters/AdvertiserId'
+      - name: filtering
+        in: query
+        required: false
+        description: 'Objeto JSON con filtros opcionales. Campos disponibles:
+
+          - `video_ids` (string[]): IDs específicos de video.
+
+          - `material_ids` (string[]): IDs de material en la librería.
+
+          - `video_name` (string): búsqueda parcial por nombre.
+
+          - `video_material_sources` (string[]): orígenes del material (UPLOAD,
+          AD_LIBRARY, etc.).'
+        schema:
+          type: string
+        example: '{"video_name":"verano"}'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Lista de assets de video
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoAssetSearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/file/video/ad/info/:
+    get:
+      tags:
+      - Assets - Video
+      summary: Get video asset info
+      description: Obtiene información detallada de uno o varios assets de video por sus IDs.
+      operationId: getVideoAssetInfo
+      parameters:
+      - $ref: '#/components/parameters/AdvertiserId'
+      - name: video_ids
+        in: query
+        required: true
+        description: Lista de video IDs separados por coma. Máx. 60 IDs por solicitud.
+        schema:
+          type: string
+        example: v10033g50024n5jn7eg0,v10033g50024n5jn7eg1
+      responses:
+        '200':
+          description: Información de los assets de video
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoAssetInfoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/file/video/ad/upload/:
+    post:
+      tags:
+      - Assets - Video
+      summary: Upload video asset
+      description: 'Sube un asset de video a la Asset Library del advertiser. Soporta cuatro métodos de carga:
+
+
+        - **`UPLOAD_BY_FILE`**: multipart/form-data con el binario del video.
+
+        - **`UPLOAD_BY_URL`**: URL pública accesible del video (TikTok lo descarga).
+
+        - **`UPLOAD_BY_FILE_ID`**: ID de un archivo ya subido a la Asset Library.
+
+        - **`UPLOAD_BY_VIDEO_ID`**: ID de un video TikTok orgánico (Spark Ads).
+
+
+        Formatos soportados: MP4, MOV, MPEG, AVI, GIF. Tamaño máx: 500 MB. Duración: 1 s – 60 min. Resolución mínima recomendada:
+        540×960 px.
+
+
+        Si `flaw_detect=true` y `auto_fix_enabled=true`, TikTok corrige defectos automáticamente y retorna `fix_task_id`.'
+      operationId: uploadVideoAsset
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VideoUploadBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              upload_type: UPLOAD_BY_FILE
+              video_file: (binary)
+              file_name: Mi Video Verano 2024
+      responses:
+        '200':
+          description: Video subido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VideoUploadResponse'
+              example:
+                code: 0
+                message: OK
+                request_id: 20240101120000ABCDEF
+                data:
+                  video_id: v10033g50024n5jn7eg0
+                  video_name: Mi Video Verano 2024
+                  size: 10485760
+                  width: 1080
+                  height: 1920
+                  duration: 15
+                  format: mp4
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/file/image/ad/search/:
+    get:
+      tags:
+      - Assets - Image
+      summary: Search image assets
+      description: 'Busca y lista assets de imagen del advertiser. Los filtros se
+        envían como objeto JSON serializado en el query param `filtering`.'
+      operationId: searchImageAssets
+      parameters:
+      - $ref: '#/components/parameters/AdvertiserId'
+      - name: filtering
+        in: query
+        required: false
+        description: 'Objeto JSON con filtros opcionales. Campos disponibles:
+
+          - `image_ids` (string[]): IDs específicos de imagen.
+
+          - `material_ids` (string[]): IDs de material en la librería.
+
+          - `width` (number): ancho exacto en píxeles.
+
+          - `height` (number): alto exacto en píxeles.
+
+          - `ratio` (float[]): proporciones aceptadas (ej. [1.0, 1.78]).
+
+          - `displayable` (boolean): sólo imágenes displayables.'
+        schema:
+          type: string
+        example: '{"width":1080,"ratio":[1.0,1.78]}'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Lista de assets de imagen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageAssetSearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/file/image/ad/info/:
+    get:
+      tags:
+      - Assets - Image
+      summary: Get image asset info
+      description: Obtiene información detallada de uno o varios assets de imagen por sus IDs.
+      operationId: getImageAssetInfo
+      parameters:
+      - $ref: '#/components/parameters/AdvertiserId'
+      - name: image_ids
+        in: query
+        required: true
+        description: Lista de image IDs separados por coma. Máx. 60 IDs por solicitud.
+        schema:
+          type: string
+        example: ad-image-aaa1,ad-image-aaa2
+      responses:
+        '200':
+          description: Información de los assets de imagen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageAssetInfoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/file/image/ad/upload/:
+    post:
+      tags:
+      - Assets - Image
+      summary: Upload image asset
+      description: 'Sube un asset de imagen para uso en ads. Soporta dos métodos de carga:
+
+
+        - **`UPLOAD_BY_FILE`**: multipart/form-data con el archivo de imagen.
+
+        - **`UPLOAD_BY_URL`**: URL pública de la imagen.
+
+
+        Formatos soportados: JPG, JPEG, PNG, GIF, WEBP. Tamaño máx: 5 MB. Resolución mín: 600×600 px.'
+      operationId: uploadImageAsset
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImageUploadBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              upload_type: UPLOAD_BY_FILE
+              image_file: (binary)
+              file_name: Banner Verano 2024
+      responses:
+        '200':
+          description: Imagen subida exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageUploadResponse'
+              example:
+                code: 0
+                message: OK
+                request_id: 20240101120000ABCDEF
+                data:
+                  image_id: ad-image-aaaaaaaaaaaaaaa1
+                  image_name: Banner Verano 2024
+                  size: 204800
+                  width: 1080
+                  height: 1080
+                  format: jpg
+                  url: https://p16-tiktokads.com/img/abc123~tplv.image
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/identity/get/:
+    get:
+      tags:
+      - Identities
+      summary: Get identities
+      description: 'Obtiene la lista de identidades TikTok disponibles para el advertiser. Las identidades son necesarias
+        para crear Spark Ads o para usar el Display Name y la foto de perfil de una cuenta TikTok en los anuncios.
+
+
+        Tipos de identidad disponibles:
+
+        - `AUTH_CODE`: Cuenta TikTok autorizada mediante código
+
+        - `TT_USER`: Usuario de TikTok For Business
+
+        - `CUSTOMIZED_USER`: Identidad personalizada creada en Business Center
+
+        - `BC_AUTH_TT`: Cuenta TikTok autorizada a través de Business Center'
+      operationId: getIdentities
+      parameters:
+      - $ref: '#/components/parameters/AdvertiserId'
+      - name: identity_type
+        in: query
+        required: false
+        description: Tipo de identidad a consultar. Si se omite, se retornan todos
+          los tipos. Cuando se especifica `BC_AUTH_TT`, es requerido también `identity_authorized_bc_id`.
+        schema:
+          type: string
+          enum:
+          - CUSTOMIZED_USER
+          - AUTH_CODE
+          - TT_USER
+          - BC_AUTH_TT
+        example: AUTH_CODE
+      - name: identity_authorized_bc_id
+        in: query
+        required: false
+        description: ID de Business Center autorizado. Requerido cuando `identity_type=BC_AUTH_TT`.
+          Permite obtener identidades autorizadas a través de un Business Center.
+        schema:
+          type: string
+        example: '7099876543210000001'
+      - name: filtering
+        in: query
+        required: false
+        description: 'Objeto JSON con filtros adicionales. Campos disponibles:
+
+          - `identity_id` (string): filtrar por ID de identidad específico.
+
+          - `display_name` (string): búsqueda parcial por display name.
+
+          - `can_use_library` (boolean): filtrar por capacidad de Asset Library.'
+        schema:
+          type: string
+        example: '{"identity_id":"7012345678901230000"}'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Lista de identidades disponibles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityGetResponse'
+              example:
+                code: 0
+                message: OK
+                request_id: 20240101120000ABCDEF
+                data:
+                  list:
+                  - identity_id: '7012345678901230000'
+                    identity_type: AUTH_CODE
+                    display_name: Mi Marca Oficial
+                    profile_image: https://p16-sign.tiktokcdn.com/img/profile.jpg
+                    can_use_library: true
+                  page_info:
+                    page: 1
+                    page_size: 10
+                    total_number: 1
+                    total_page: 1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/file/video/ad/update/:
+    post:
+      tags:
+      - Assets - Video
+      summary: Update video asset
+      description: Actualiza el nombre de un video asset existente en la librería.
+      operationId: updateVideoAsset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VideoUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              video_id: v10033g50024n5jn7eg0
+              file_name: Mi Video Verano 2024 - Editado
+      responses:
+        '200':
+          description: Video actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/file/image/ad/update/:
+    post:
+      tags:
+      - Assets - Image
+      summary: Update image asset
+      description: Actualiza el nombre de un image asset existente en la librería.
+      operationId: updateImageAsset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              image_id: ad-image-aaaaaaaaaaaaaaa1
+              file_name: Banner Verano 2024 - Editado
+      responses:
+        '200':
+          description: Imagen actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /open_api/v1.3/adgroup/budget/update/:
+    post:
+      tags:
+      - Ad Groups
+      summary: Ad Group Budget Update
+      description: Actualiza el presupuesto de uno o varios ad groups sin modificar otros campos.
+      operationId: adgroupBudgetUpdate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdGroupBudgetUpdateBody'
+            example:
+              advertiser_id: '7012345678901234689'
+              budget_list:
+              - adgroup_id: '7012345678901234400'
+                budget: 150.0
+      responses:
+        '200':
+          description: Presupuesto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseSuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    AccessToken:
+      type: apiKey
+      in: header
+      name: Access-Token
+      description: 'Token OAuth 2.0 obtenido del flujo de autorización de TikTok.
+
+
+        **Formato del header:**
+
+        ```
+
+        Access-Token: <tu_access_token>
+
+        ```
+
+        '
+  parameters:
+    AdvertiserId:
+      name: advertiser_id
+      in: query
+      required: true
+      description: ID de la cuenta del advertiser.
+      schema:
+        type: string
+      example: '7012345678901234689'
+    Fields:
+      name: fields
+      in: query
+      required: false
+      description: 'Lista de campos a retornar, separados por coma.
+
+        Si se omite, se retornan todos los campos disponibles.
+
+        '
+      schema:
+        type: string
+      example: campaign_id,campaign_name,status,budget
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Número de página (base 1).
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+      example: 1
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      description: Resultados por página (1–1000).
+      schema:
+        type: integer
+        default: 10
+        minimum: 1
+        maximum: 1000
+      example: 10
+  responses:
+    BadRequest:
+      description: Solicitud inválida — parámetro faltante o con valor incorrecto
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: 40001
+            message: 'Missing required parameter: advertiser_id'
+            request_id: 20240101120000XXXXXXXXXX
+            data: null
+    Unauthorized:
+      description: No autorizado — token inválido o expirado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: 40100
+            message: Access token is invalid or expired
+            request_id: 20240101120000XXXXXXXXXX
+            data: null
+    InternalError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: 50000
+            message: Internal server error
+            request_id: 20240101120000XXXXXXXXXX
+            data: null
+  schemas:
+    ObjectiveType:
+      type: string
+      description: 'Objetivo de la campaña.
+
+        - `REACH`: Alcance
+
+        - `TRAFFIC`: Tráfico al sitio web / landing
+
+        - `VIDEO_VIEW`: Reproducciones de video
+
+        - `APP_INSTALL`: Instalaciones de app
+
+        - `LEAD_GENERATION`: Generación de leads (formulario nativo)
+
+        - `WEB_CONVERSIONS`: Conversiones en sitio web
+
+        - `PRODUCT_SALES`: Ventas de producto (Shopping)
+
+        - `ENGAGEMENT`: Interacciones con la publicación
+
+        - `RF_REACH`: Reach and Frequency — Alcance
+
+        - `RF_VIDEO_VIEW`: Reach and Frequency — Video views
+
+        '
+      enum:
+      - REACH
+      - TRAFFIC
+      - VIDEO_VIEW
+      - APP_INSTALL
+      - LEAD_GENERATION
+      - WEB_CONVERSIONS
+      - PRODUCT_SALES
+      - ENGAGEMENT
+      - RF_REACH
+      - RF_VIDEO_VIEW
+      example: TRAFFIC
+    BudgetMode:
+      type: string
+      description: 'Modo de presupuesto.
+
+        - `BUDGET_MODE_TOTAL`: Presupuesto total del ciclo de vida
+
+        - `BUDGET_MODE_DAY`: Presupuesto diario
+
+        - `BUDGET_MODE_INFINITE`: Sin límite de presupuesto
+
+        '
+      enum:
+      - BUDGET_MODE_TOTAL
+      - BUDGET_MODE_DAY
+      - BUDGET_MODE_INFINITE
+      example: BUDGET_MODE_DAY
+    OperationStatus:
+      type: string
+      description: 'Estado operativo de una entidad (campaña / ad group / ad).
+
+        - `ENABLE`: Activo / habilitado
+
+        - `DISABLE`: Pausado
+
+        - `DELETE`: Eliminado (soft-delete; en API v1.3 este es el método oficial
+        de eliminación — no existen endpoints `/delete/` separados)
+
+        '
+      enum:
+      - ENABLE
+      - DISABLE
+      - DELETE
+      example: ENABLE
+    DeliveryStatus:
+      type: string
+      description: Estado de entrega determinado por TikTok.
+      enum:
+      - STATUS_DELIVERY_OK
+      - STATUS_NOT_DELIVERY
+      - STATUS_AUDIT
+      - STATUS_AUDIT_DENY
+      - STATUS_REAUDIT
+      - STATUS_DELETE
+      - STATUS_ALL
+      example: STATUS_DELIVERY_OK
+    PlacementType:
+      type: string
+      description: 'Modo de selección de placement.
+
+        - `PLACEMENT_TYPE_NORMAL`: Selección manual de placements
+
+        - `PLACEMENT_TYPE_SEARCH`: Solo búsqueda (Search Ads)
+
+        - `PLACEMENT_TYPE_AUTOMATIC`: TikTok selecciona automáticamente
+
+        '
+      enum:
+      - PLACEMENT_TYPE_NORMAL
+      - PLACEMENT_TYPE_SEARCH
+      - PLACEMENT_TYPE_AUTOMATIC
+      example: PLACEMENT_TYPE_NORMAL
+    Placement:
+      type: string
+      description: Inventario de placement disponible.
+      enum:
+      - PLACEMENT_TIKTOK
+      - PLACEMENT_PANGLE
+      - PLACEMENT_TOPFEED
+      - PLACEMENT_SEARCH
+      - PLACEMENT_OOBE
+      example: PLACEMENT_TIKTOK
+    PromotionType:
+      type: string
+      description: 'Tipo de promoción / destino del tráfico.
+
+        - `WEBSITE`: Directo a sitio web
+
+        - `APP_ANDROID` / `APP_IOS`: Instalación de app
+
+        - `TIKTOK_NATIVE`: Formulario o perfil nativo de TikTok
+
+        - `LEAD_FORM`: Lead form nativo
+
+        - `TIKTOK_SHOP`: TikTok Shopping
+
+        - `PHONE`: Llamada telefónica
+
+        '
+      enum:
+      - WEBSITE
+      - APP_ANDROID
+      - APP_IOS
+      - TIKTOK_NATIVE
+      - LEAD_FORM
+      - TIKTOK_SHOP
+      - PHONE
+      example: WEBSITE
+    OptimizationGoal:
+      type: string
+      description: 'Evento de optimización del ad group.
+
+        - `CLICK`: Clics
+
+        - `CONVERT`: Conversiones (requiere TikTok Pixel)
+
+        - `INSTALL`: Instalaciones de app
+
+        - `REACH`: Alcance máximo
+
+        - `ENGAGEMENT`: Interacciones
+
+        - `VIEW_CONTENT`: Vistas de contenido
+
+        - `PURCHASE`: Compras
+
+        - `ADD_TO_CART`: Agregar al carrito
+
+        - `PAGE_EVENT`: Eventos de página
+
+        - `FORM`: Formularios completados
+
+        - `FOLLOWERS`: Seguidores del perfil
+
+        - `VIDEO_PLAY`: Reproducciones de video
+
+        - `LEAD`: Leads
+
+        '
+      enum:
+      - CLICK
+      - CONVERT
+      - INSTALL
+      - REACH
+      - ENGAGEMENT
+      - VIEW_CONTENT
+      - PURCHASE
+      - ADD_TO_CART
+      - PAGE_EVENT
+      - FORM
+      - FOLLOWERS
+      - VIDEO_PLAY
+      - LEAD
+      example: CLICK
+    BidType:
+      type: string
+      description: 'Estrategia de puja.
+
+        - `BID_TYPE_NO_BID`: Sin puja manual (automática)
+
+        - `BID_TYPE_CUSTOM`: Puja CPC / CPM / CPV manual
+
+        - `BID_TYPE_MAX_CONVERSIONS`: Maximizar conversiones con presupuesto dado
+
+        '
+      enum:
+      - BID_TYPE_NO_BID
+      - BID_TYPE_CUSTOM
+      - BID_TYPE_MAX_CONVERSIONS
+      example: BID_TYPE_CUSTOM
+    BillingEvent:
+      type: string
+      description: 'Evento de facturación.
+
+        - `CPC`: Costo por clic
+
+        - `CPM`: Costo por mil impresiones
+
+        - `CPV`: Costo por vista de video
+
+        - `OCPM`: Costo por mil optimizado (puja automática hacia conversión)
+
+        - `CPF`: Costo por follower
+
+        '
+      enum:
+      - CPC
+      - CPM
+      - CPV
+      - OCPM
+      - CPF
+      example: CPC
+    ScheduleType:
+      type: string
+      description: 'Tipo de programación del ad group.
+
+        - `SCHEDULE_FROM_NOW`: Inicia ahora, sin fecha de fin
+
+        - `SCHEDULE_START_END`: Rango de fechas definido
+
+        '
+      enum:
+      - SCHEDULE_FROM_NOW
+      - SCHEDULE_START_END
+      example: SCHEDULE_START_END
+    AgeGroup:
+      type: string
+      description: Rango de edad para segmentación.
+      enum:
+      - AGE_13_17
+      - AGE_18_24
+      - AGE_25_34
+      - AGE_35_44
+      - AGE_45_54
+      - AGE_55_100
+      example: AGE_18_24
+    Gender:
+      type: string
+      description: 'Segmentación por género.
+
+        - `GENDER_UNLIMITED`: Sin restricción
+
+        - `GENDER_MALE`: Masculino
+
+        - `GENDER_FEMALE`: Femenino
+
+        '
+      enum:
+      - GENDER_UNLIMITED
+      - GENDER_MALE
+      - GENDER_FEMALE
+      example: GENDER_UNLIMITED
+    AdFormat:
+      type: string
+      description: Formato del ad creativo.
+      enum:
+      - SINGLE_VIDEO
+      - CAROUSEL_ADS
+      - COLLECTION_ADS
+      - COLLECTION_ADS_CATALOG
+      - DYNAMIC_ADS
+      - SPARK_ADS
+      - IMAGE_ADS
+      example: SINGLE_VIDEO
+    CallToAction:
+      type: string
+      description: Texto del botón de llamada a la acción.
+      enum:
+      - LEARN_MORE
+      - SHOP_NOW
+      - SIGN_UP
+      - DOWNLOAD
+      - BOOK_NOW
+      - CONTACT_US
+      - APPLY_NOW
+      - GET_QUOTE
+      - SUBSCRIBE
+      - WATCH_MORE
+      - BUY_NOW
+      - ORDER_NOW
+      - PLAY_GAME
+      - OPEN_APP
+      - USE_APP
+      - INSTALL_APP
+      - VIEW_NOW
+      - GET_STARTED
+      - VISIT_STORE
+      - PLACE_ORDER
+      example: SHOP_NOW
+    CreativeType:
+      type: string
+      description: 'Origen del creativo.
+
+        - `ORIGINAL`: Creativo subido directamente
+
+        - `SPARK_ADS`: Publicación orgánica amplificada
+
+        '
+      enum:
+      - ORIGINAL
+      - SPARK_ADS
+      example: ORIGINAL
+    SpecialIndustry:
+      type: string
+      description: Industrias especiales que requieren declaración adicional.
+      enum:
+      - HOUSING
+      - CREDIT
+      - EMPLOYMENT
+      - POLITICS
+      - HEALTHCARE
+      - SOCIAL_ISSUES
+      - GAMING_AND_GAMBLING
+      - FINANCIAL_SERVICE
+      example: HOUSING
+    PageInfo:
+      type: object
+      description: Metadatos de paginación en respuestas de listado.
+      properties:
+        page:
+          type: integer
+          description: Página actual (base 1).
+          example: 1
+        page_size:
+          type: integer
+          description: Resultados por página.
+          example: 10
+        total_number:
+          type: integer
+          description: Total de registros que coinciden con el filtro.
+          example: 42
+        total_page:
+          type: integer
+          description: Total de páginas disponibles.
+          example: 5
+    UtmParam:
+      type: object
+      description: Parámetro UTM individual para tracking.
+      properties:
+        key:
+          type: string
+          example: utm_source
+        value:
+          type: string
+          example: tiktok
+    SearchKeyword:
+      type: object
+      description: Keyword manual para Search Ads.
+      properties:
+        keyword:
+          type: string
+          description: La palabra clave en sí.
+        match_type:
+          type: string
+          description: Tipo de match. Requerido cuando `keyword_bid_type=CUSTOM`.
+          enum:
+          - EXACT
+          - PHRASE
+          - BROAD
+        keyword_bid_type:
+          type: string
+          description: Tipo de puja para esta keyword.
+          enum:
+          - DEFAULT
+          - CUSTOM
+        keyword_bid:
+          type: number
+          format: float
+          description: Puja personalizada. Requerido si `keyword_bid_type=CUSTOM`.
+    CustomAction:
+      type: object
+      description: Acción personalizada para retargeting.
+      properties:
+        code:
+          type: string
+          description: Código de la acción.
+        days:
+          type: integer
+          description: Ventana de días desde la acción.
+    BehaviorAction:
+      type: object
+      description: Segmentación por comportamiento de video.
+      properties:
+        action_scene:
+          type: string
+          description: Escenario de la acción.
+          enum:
+          - VIDEO_RELATED
+          - CREATOR_RELATED
+        action_period:
+          type: integer
+          description: Periodo en días.
+        video_user_actions:
+          type: array
+          description: Acciones del usuario sobre videos.
+          items:
+            type: string
+        action_category_ids:
+          type: array
+          description: IDs de categorías de la acción.
+          items:
+            type: string
+    ErrorResponse:
+      type: object
+      description: Envoltorio de error estándar.
+      properties:
+        code:
+          type: integer
+          description: Código de error.
+          example: 40001
+        message:
+          type: string
+          description: Descripción del error en texto.
+          example: 'Missing required parameter: advertiser_id'
+        request_id:
+          type: string
+          description: ID único de la solicitud fallida.
+          example: 20240101120000XXXXXXXXXX
+        data:
+          nullable: true
+          description: Detalles adicionales del error.
+          example: null
+    CampaignCreateBody:
+      type: object
+      description: 'Cuerpo de `POST /campaign/create/`. Una cuenta de advertiser puede
+        contener hasta 999 campañas.'
+      required:
+      - advertiser_id
+      - objective_type
+      - campaign_name
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser propietario de la campaña.
+          example: '7012345678901234689'
+        objective_type:
+          $ref: '#/components/schemas/ObjectiveType'
+        campaign_name:
+          type: string
+          description: Nombre de la campaña. Máx. 512 caracteres, sin emojis.
+          maxLength: 512
+          example: Campaña Verano 2024
+        app_promotion_type:
+          type: string
+          description: 'Tipo de promoción de app. Requerido si `objective_type=APP_PROMOTION`.'
+          enum:
+          - APP_INSTALL
+          - APP_RETARGETING
+          - APP_PREREGISTRATION
+          nullable: true
+        virtual_objective_type:
+          type: string
+          description: 'Objetivo combinado de Sales (Website Conversions + Product
+            Sales). Si se especifica, también es obligatorio `sales_destination`.'
+          enum:
+          - SALES
+          nullable: true
+        sales_destination:
+          type: string
+          description: 'Destino de las ventas. Requerido si `virtual_objective_type=SALES`.'
+          enum:
+          - TIKTOK_SHOP
+          - WEBSITE
+          - APP
+          nullable: true
+        is_search_campaign:
+          type: boolean
+          description: 'Marca la campaña como Search Ads (resultados de búsqueda).'
+          nullable: true
+        campaign_type:
+          type: string
+          description: 'Tipo de campaña. Diferente de `objective_type`; identifica
+            buying type y feature.'
+          enum:
+          - REGULAR_CAMPAIGN
+          - IOS14_CAMPAIGN
+          - SEARCH_CAMPAIGN
+          nullable: true
+        app_id:
+          type: string
+          description: ID de la app. Requerido para objetivos APP_PROMOTION (install,
+            retargeting, preregistration).
+          nullable: true
+        is_advanced_dedicated_campaign:
+          type: boolean
+          description: 'Campaña dedicada avanzada (SKAN dedicada). Útil cuando se
+            necesita una sola campaña por SKAN slot.'
+          nullable: true
+        disable_skan_campaign:
+          type: boolean
+          description: Si `true`, deshabilita SKAdNetwork para la campaña.
+          nullable: true
+        campaign_app_profile_page_state:
+          type: string
+          description: Estado del Profile Page para campañas de TikTok Shop.
+          enum:
+          - 'ON'
+          - 'OFF'
+          nullable: true
+        rf_campaign_type:
+          type: string
+          description: Tipo de campaña Reach and Frequency.
+          enum:
+          - STANDARD
+          - PULSE
+          nullable: true
+        campaign_product_source:
+          type: string
+          description: 'Fuente de productos para campañas de catálogo. Requerido para
+            objetivos de catalog/product sales.'
+          enum:
+          - CATALOG
+          - STORE
+          nullable: true
+        catalog_enabled:
+          type: boolean
+          description: Habilita catalog ads en la campaña.
+          nullable: true
+        request_id:
+          type: string
+          description: 'ID de idempotencia. Si se reintenta una creación con el mismo
+            `request_id`, TikTok retorna la campaña previa en lugar de duplicarla.'
+          nullable: true
+        special_industries:
+          type: array
+          description: Declaración de industrias especiales reguladas.
+          items:
+            $ref: '#/components/schemas/SpecialIndustry'
+          example: []
+        budget_optimize_on:
+          type: boolean
+          description: 'Activa Campaign Budget Optimization (CBO). Si `true`, son
+            requeridos `budget_mode` y `budget`.'
+          example: false
+          nullable: true
+        budget_mode:
+          allOf:
+          - $ref: '#/components/schemas/BudgetMode'
+          description: 'Modo de presupuesto. Requerido si `budget_optimize_on=true`.'
+          nullable: true
+        budget:
+          type: number
+          format: float
+          description: 'Presupuesto a nivel de campaña. Requerido si `budget_optimize_on=true`.'
+          example: 100.0
+          nullable: true
+        rta_id:
+          type: string
+          description: ID de Real-Time API (RTA) para bidding en tiempo real.
+          nullable: true
+        rta_bid_enabled:
+          type: boolean
+          description: Habilita RTA bid.
+          nullable: true
+        rta_product_selection_enabled:
+          type: boolean
+          description: Habilita selección de productos vía RTA.
+          nullable: true
+        operation_status:
+          type: string
+          description: 'Estado operativo inicial de la campaña. Si se omite, default
+            es `ENABLE`.'
+          enum:
+          - ENABLE
+          - DISABLE
+          example: ENABLE
+          nullable: true
+        postback_window_mode:
+          type: string
+          description: Modo de ventana de postback (SKAdNetwork).
+          enum:
+          - POSTBACK_WINDOW_MODE1
+          - POSTBACK_WINDOW_MODE2
+          - POSTBACK_WINDOW_MODE3
+          nullable: true
+        po_number:
+          type: string
+          description: Número de orden de compra (Purchase Order). Útil para integraciones
+            de billing.
+          nullable: true
+    CampaignUpdateBody:
+      type: object
+      description: 'Cuerpo de `POST /campaign/update/`. Sólo se actualizan los campos
+        incluidos. Para cambiar el estado, usar `/campaign/status/update/`.'
+      required:
+      - advertiser_id
+      - campaign_id
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser propietario.
+          example: '7012345678901234689'
+        campaign_id:
+          type: string
+          description: ID de la campaña a actualizar.
+          example: '7012345678901234300'
+        campaign_name:
+          type: string
+          description: Nuevo nombre de la campaña. Máx. 512 caracteres, sin emojis.
+          maxLength: 512
+          example: Campaña Verano 2024 v2
+        special_industries:
+          type: array
+          description: Industrias especiales reguladas declaradas para la campaña.
+          items:
+            $ref: '#/components/schemas/SpecialIndustry'
+        budget:
+          type: number
+          format: float
+          description: 'Nuevo presupuesto (total o diario, según el `budget_mode` original
+            de la campaña). No puede ser menor al gasto acumulado. El `budget_mode`
+            no es modificable en update — sólo se ajusta el monto.'
+          example: 200.0
+        po_number:
+          type: string
+          description: 'Número de orden de compra (Purchase Order). Útil para integraciones
+            de finanzas / billing.'
+          nullable: true
+    CampaignStatusUpdateBody:
+      type: object
+      required:
+      - advertiser_id
+      - campaign_ids
+      - operation_status
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        campaign_ids:
+          type: array
+          description: Lista de IDs de campañas a actualizar. Máx. **100** por solicitud.
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+          example:
+          - '7012345678901234300'
+        operation_status:
+          type: string
+          description: 'Estado operativo a establecer. Use `DELETE` para eliminar permanentemente
+            la campaña (la API oficial no expone un endpoint `/campaign/delete/` separado).'
+          enum:
+          - ENABLE
+          - DISABLE
+          - DELETE
+          example: DISABLE
+        postback_window_mode:
+          type: string
+          description: Modo de ventana de postback para atribución (SKAdNetwork).
+          enum:
+          - POSTBACK_WINDOW_MODE1
+          - POSTBACK_WINDOW_MODE2
+          - POSTBACK_WINDOW_MODE3
+          nullable: true
+    CampaignInfo:
+      type: object
+      description: Información de una campaña.
+      properties:
+        campaign_id:
+          type: string
+          example: '7012345678901234300'
+        advertiser_id:
+          type: string
+          example: '7012345678901234689'
+        campaign_name:
+          type: string
+          example: Campaña Verano 2024
+        objective_type:
+          $ref: '#/components/schemas/ObjectiveType'
+        budget_mode:
+          $ref: '#/components/schemas/BudgetMode'
+        budget:
+          type: number
+          format: float
+          example: 100.0
+        operation_status:
+          $ref: '#/components/schemas/OperationStatus'
+        status:
+          $ref: '#/components/schemas/DeliveryStatus'
+        is_new_structure:
+          type: boolean
+          example: true
+        special_industries:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpecialIndustry'
+        roas_bid:
+          type: number
+          nullable: true
+        app_id:
+          type: string
+          nullable: true
+        create_time:
+          type: string
+          example: '2024-01-01 10:00:00'
+        modify_time:
+          type: string
+          example: '2024-01-02 08:30:00'
+    CampaignCreateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            campaign_id:
+              type: string
+              example: '7012345678901234300'
+    CampaignUpdateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            campaign_id:
+              type: string
+              example: '7012345678901234300'
+    CampaignStatusUpdateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            campaign_ids:
+              type: array
+              items:
+                type: string
+              example:
+              - '7012345678901234300'
+    CampaignGetResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/CampaignInfo'
+            page_info:
+              $ref: '#/components/schemas/PageInfo'
+    AdGroupCreateBody:
+      type: object
+      description: 'Cuerpo de `POST /adgroup/create/`. Crea un ad group dentro de
+        una campaña; define placement, segmentación, puja, schedule y configuración
+        de tracking. La doc oficial expone ~128 campos; muchos son condicionales
+        en función del `promotion_type`, `optimization_goal`, `bid_type` y `audience_type`.'
+      required:
+      - advertiser_id
+      - campaign_id
+      - adgroup_name
+      - budget_mode
+      - budget
+      - schedule_type
+      - schedule_start_time
+      - optimization_goal
+      - billing_event
+      - pacing
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        campaign_id:
+          type: string
+          description: ID de la campaña a la que pertenece el ad group.
+          example: '7012345678901234300'
+        adgroup_name:
+          type: string
+          description: Nombre del ad group. Máx. 512 caracteres.
+          maxLength: 512
+          example: Ad Group Mujeres 18-34 MX
+        request_id:
+          type: string
+          description: ID de idempotencia. Reintentos con el mismo valor no duplican
+            el ad group.
+          nullable: true
+        shopping_ads_type:
+          type: string
+          description: 'Tipo de Shopping Ads. Requerido para campañas de catálogo
+            o tienda.'
+          enum:
+          - LIVE
+          - VIDEO
+          - CATALOG_LISTING_ADS
+          - STORE
+          - PRODUCT_SHOPPING_ADS
+          nullable: true
+        identity_id:
+          type: string
+          description: 'ID de identidad TikTok (Spark Ads / cuenta de marca). Requerido
+            cuando se usa identidad personalizada o para Spark Ads.'
+          nullable: true
+        identity_type:
+          type: string
+          description: Tipo de identidad. Determina cómo se obtuvo y autorizó.
+          enum:
+          - CUSTOMIZED_USER
+          - AUTH_CODE
+          - TT_USER
+          - BC_AUTH_TT
+          nullable: true
+        identity_authorized_bc_id:
+          type: string
+          description: ID de Business Center cuando `identity_type=BC_AUTH_TT`.
+          nullable: true
+        product_source:
+          type: string
+          description: 'Fuente del producto. Requerido para shopping ads / catalog
+            ads.'
+          enum:
+          - CATALOG
+          - STORE
+          - SHOWCASE
+          nullable: true
+        catalog_id:
+          type: string
+          description: ID del catálogo. Requerido si `product_source=CATALOG`.
+          nullable: true
+        catalog_authorized_bc_id:
+          type: string
+          description: BC autorizado para el catálogo (si aplica).
+          nullable: true
+        store_id:
+          type: string
+          description: ID de la tienda. Requerido si `product_source=STORE`.
+          nullable: true
+        store_authorized_bc_id:
+          type: string
+          description: BC autorizado para la tienda (si aplica).
+          nullable: true
+        promotion_type:
+          allOf:
+          - $ref: '#/components/schemas/PromotionType'
+          description: Tipo de promoción. Determina muchos campos condicionales.
+          nullable: true
+        promotion_target_type:
+          type: string
+          description: Sub-tipo de objetivo dentro del promotion_type.
+          nullable: true
+        messaging_app_type:
+          type: string
+          description: 'App de mensajería para objetivos de messaging.'
+          enum:
+          - WHATSAPP
+          - MESSENGER
+          - INSTAGRAM
+          nullable: true
+        messaging_app_account_id:
+          type: string
+          description: ID de cuenta de la app de messaging.
+          nullable: true
+        phone_region_code:
+          type: string
+          description: Código de país (ISO) para call ads.
+          nullable: true
+        phone_region_calling_code:
+          type: string
+          description: Código de marcado internacional (ej. "+52").
+          nullable: true
+        phone_number:
+          type: string
+          description: Número de teléfono para call ads.
+          nullable: true
+        promotion_website_type:
+          type: string
+          description: 'Tipo de sitio web. Aplica cuando `promotion_type=WEBSITE`.'
+          enum:
+          - UNSET
+          - INSTANT_PAGE
+          - EXTERNAL_WEBSITE
+          example: UNSET
+          nullable: true
+        app_id:
+          type: string
+          description: ID de la app. Requerido para promotion_type APP_ANDROID/APP_IOS.
+          nullable: true
+        app_download_url:
+          type: string
+          format: uri
+          description: URL de descarga de la app (si aplica).
+          nullable: true
+        landing_page_url:
+          type: string
+          format: uri
+          description: 'URL de destino. Requerido si `promotion_type=WEBSITE`.'
+          example: https://example.com/landing
+          nullable: true
+        pixel_id:
+          type: string
+          description: 'ID del TikTok Pixel. Requerido cuando `optimization_goal=CONVERT`
+            con destino WEBSITE.'
+          nullable: true
+        optimization_event:
+          type: string
+          description: 'Evento de conversión específico a optimizar. Requerido cuando
+            `optimization_goal=CONVERT`.'
+          example: FORM
+          nullable: true
+        custom_conversion_id:
+          type: string
+          description: ID de evento de conversión personalizado.
+          nullable: true
+        app_config:
+          type: array
+          description: 'Configuración avanzada de app (ej. atribuciones, deeplinks).
+            Aplica para promotion_type APP_*.'
+          items:
+            type: object
+          nullable: true
+        deep_funnel_optimization_status:
+          type: string
+          description: Estado de Deep Funnel Optimization (ON/OFF).
+          enum:
+          - 'ON'
+          - 'OFF'
+          nullable: true
+        deep_funnel_event_source:
+          type: string
+          description: Fuente del evento de deep funnel.
+          enum:
+          - PIXEL
+          - APP
+          - OFFLINE_EVENT_SET
+          nullable: true
+        deep_funnel_event_source_id:
+          type: string
+          description: ID de la fuente del evento de deep funnel.
+          nullable: true
+        deep_funnel_optimization_event:
+          type: string
+          description: Evento del deep funnel a optimizar.
+          nullable: true
+        placement_type:
+          allOf:
+          - $ref: '#/components/schemas/PlacementType'
+          description: Modo de placement (NORMAL = manual, AUTOMATIC = optimizado).
+          nullable: true
+        placements:
+          type: array
+          description: 'Placements manuales. Requerido si `placement_type=PLACEMENT_TYPE_NORMAL`.'
+          items:
+            $ref: '#/components/schemas/Placement'
+          example:
+          - PLACEMENT_TIKTOK
+        tiktok_subplacements:
+          type: array
+          description: Subplacements específicos dentro de TikTok (Search, FYP, etc.).
+          items:
+            type: string
+          nullable: true
+        search_result_enabled:
+          type: boolean
+          description: Habilita aparición en resultados de búsqueda.
+          nullable: true
+        automated_keywords_enabled:
+          type: boolean
+          description: Si `true`, TikTok genera keywords automáticamente para Search
+            Ads.
+          nullable: true
+        search_keywords:
+          type: array
+          description: 'Keywords manuales para Search Ads. Requerido si `automated_keywords_enabled=false`
+            y la campaña es de Search.'
+          items:
+            $ref: '#/components/schemas/SearchKeyword'
+          nullable: true
+        comment_disabled:
+          type: boolean
+          description: Deshabilita comentarios en los anuncios.
+          nullable: true
+        video_download_disabled:
+          type: boolean
+          description: Deshabilita descarga del video.
+          nullable: true
+        share_disabled:
+          type: boolean
+          description: Deshabilita compartir el anuncio.
+          nullable: true
+        blocked_pangle_app_ids:
+          type: array
+          description: IDs de apps Pangle a excluir.
+          items:
+            type: string
+          nullable: true
+        saved_audience_id:
+          type: string
+          description: ID de audiencia guardada (saved audience) a aplicar.
+          nullable: true
+        auto_targeting_enabled:
+          type: boolean
+          description: 'Habilita Auto Targeting. **Deprecating** — usar `smart_audience_enabled`
+            o `smart_interest_behavior_enabled`.'
+          deprecated: true
+          nullable: true
+        shopping_ads_retargeting_type:
+          type: string
+          description: 'Tipo de retargeting para shopping ads. Requerido para retargeting
+            de catálogo.'
+          enum:
+          - LAPU
+          - CAU
+          - CUSTOMIZE
+          nullable: true
+        shopping_ads_retargeting_actions_days:
+          type: integer
+          description: Ventana de retargeting en días.
+          nullable: true
+        included_custom_actions:
+          type: array
+          description: Acciones de retargeting a incluir.
+          items:
+            $ref: '#/components/schemas/CustomAction'
+          nullable: true
+        excluded_custom_actions:
+          type: array
+          description: Acciones de retargeting a excluir.
+          items:
+            $ref: '#/components/schemas/CustomAction'
+          nullable: true
+        shopping_ads_retargeting_custom_audience_relation:
+          type: string
+          description: Relación entre custom audience y retargeting.
+          enum:
+          - INCLUDE
+          - EXCLUDE
+          nullable: true
+        location_ids:
+          type: array
+          description: Códigos ISO 3166-1 alpha-2 o IDs de región. Requeridos cuando
+            la campaña no es global.
+          items:
+            type: string
+          example:
+          - MX
+          - CO
+          - AR
+        zipcode_ids:
+          type: array
+          description: 'IDs de zipcodes/postal codes. Requerido cuando se segmenta
+            por código postal.'
+          items:
+            type: string
+          nullable: true
+        languages:
+          type: array
+          description: Idiomas del dispositivo (códigos ISO 639-1).
+          items:
+            type: string
+          example:
+          - es
+          - en
+        gender:
+          $ref: '#/components/schemas/Gender'
+        age_groups:
+          type: array
+          description: Rangos de edad objetivo.
+          items:
+            $ref: '#/components/schemas/AgeGroup'
+          example:
+          - AGE_18_24
+          - AGE_25_34
+        exclude_age_under_eighteen:
+          type: boolean
+          description: Excluye usuarios menores de 18 años (compliance).
+          nullable: true
+        spending_power:
+          type: string
+          description: Segmentación por capacidad de gasto.
+          enum:
+          - ALL
+          - HIGH
+          nullable: true
+        household_income:
+          type: array
+          description: 'Niveles de ingreso del hogar (sólo aplicable en algunos países).'
+          items:
+            type: string
+          nullable: true
+        audience_ids:
+          type: array
+          description: IDs de Custom Audiences de inclusión.
+          items:
+            type: string
+          example: []
+        smart_audience_enabled:
+          type: boolean
+          description: Habilita Smart Audience (expansión automática).
+          nullable: true
+        excluded_audience_ids:
+          type: array
+          description: IDs de Custom Audiences de exclusión.
+          items:
+            type: string
+          example: []
+        interest_category_ids:
+          type: array
+          description: IDs de categorías de interés.
+          items:
+            type: string
+          example: []
+        interest_keyword_ids:
+          type: array
+          description: IDs de palabras clave de interés.
+          items:
+            type: string
+          nullable: true
+        purchase_intention_keyword_ids:
+          type: array
+          description: IDs de palabras clave de intención de compra.
+          items:
+            type: string
+          nullable: true
+        actions:
+          type: array
+          description: Segmentación por comportamiento (acciones de video, categorías).
+          items:
+            $ref: '#/components/schemas/BehaviorAction'
+          nullable: true
+        smart_interest_behavior_enabled:
+          type: boolean
+          description: Activa Smart Interest & Behavior (alternativa moderna a `auto_targeting_enabled`).
+          nullable: true
+        included_pangle_audience_package_ids:
+          type: array
+          description: Audience packages Pangle a incluir.
+          items:
+            type: string
+          nullable: true
+        excluded_pangle_audience_package_ids:
+          type: array
+          description: Audience packages Pangle a excluir.
+          items:
+            type: string
+          nullable: true
+        operating_systems:
+          type: array
+          description: 'Sistemas operativos objetivo. Requerido para promociones
+            de app.'
+          items:
+            type: string
+            enum:
+            - ANDROID
+            - IOS
+          example:
+          - ANDROID
+        min_android_version:
+          type: string
+          description: Versión mínima de Android (ej. "10.0").
+          nullable: true
+        ios14_targeting:
+          type: string
+          description: 'Targeting iOS 14+ (ATT). Requerido para campañas iOS dedicadas.'
+          enum:
+          - IOS14_PLUS
+          - IOS14_MINUS
+          - ALL
+          nullable: true
+        min_ios_version:
+          type: string
+          description: Versión mínima de iOS (ej. "14.5").
+          nullable: true
+        device_model_ids:
+          type: array
+          description: IDs de modelos de dispositivo a segmentar.
+          items:
+            type: string
+          nullable: true
+        network_types:
+          type: array
+          description: Tipos de red (WIFI, 2G, 3G, 4G, 5G).
+          items:
+            type: string
+          nullable: true
+        carrier_ids:
+          type: array
+          description: IDs de operadoras móviles.
+          items:
+            type: string
+          nullable: true
+        isp_ids:
+          type: array
+          description: IDs de ISPs.
+          items:
+            type: string
+          nullable: true
+        device_price_ranges:
+          type: array
+          description: Rangos de precio del dispositivo.
+          items:
+            type: number
+          nullable: true
+        targeting_expansion:
+          type: object
+          description: 'Configuración de expansión de targeting. **Deprecating** —
+            usar `smart_audience_enabled` y `smart_interest_behavior_enabled`.'
+          deprecated: true
+          properties:
+            expansion_enabled:
+              type: boolean
+              description: Habilita expansión.
+            expansion_types:
+              type: array
+              description: 'Tipos de expansión a aplicar. Requerido si `expansion_enabled=true`.'
+              items:
+                type: string
+          nullable: true
+        audience_type:
+          type: string
+          description: 'Tipo de audiencia. Requerido para algunos modos de retargeting.'
+          enum:
+          - 'NORMAL'
+          - 'TARGETING_EXPANSION'
+          - 'CUSTOM'
+          nullable: true
+        audience_rule:
+          type: object
+          description: Regla de combinación de audiencias.
+          nullable: true
+        contextual_tag_ids:
+          type: array
+          description: IDs de tags contextuales (segmentación por contenido).
+          items:
+            type: string
+          nullable: true
+        brand_safety_type:
+          type: string
+          description: Nivel de brand safety.
+          enum:
+          - NO_BRAND_SAFETY
+          - STANDARD_INVENTORY
+          - LIMITED_INVENTORY
+          - FULL_INVENTORY
+          - THIRD_PARTY
+          nullable: true
+        brand_safety_partner:
+          type: string
+          description: 'Partner de brand safety. Requerido si `brand_safety_type=THIRD_PARTY`.'
+          enum:
+          - IAS
+          - DOUBLEVERIFY
+          - ZEFR
+          nullable: true
+        category_exclusion_ids:
+          type: array
+          description: IDs de categorías a excluir.
+          items:
+            type: string
+          nullable: true
+        vertical_sensitivity_id:
+          type: string
+          description: ID de sensibilidad vertical.
+          nullable: true
+        budget_mode:
+          $ref: '#/components/schemas/BudgetMode'
+        budget:
+          type: number
+          format: float
+          description: Presupuesto del ad group (total o diario).
+          example: 50.0
+        schedule_type:
+          $ref: '#/components/schemas/ScheduleType'
+        schedule_start_time:
+          type: string
+          description: Inicio en UTC. Formato YYYY-MM-DD HH:MM:SS.
+          example: '2024-06-01 00:00:00'
+        schedule_end_time:
+          type: string
+          description: 'Fin en UTC. Formato YYYY-MM-DD HH:MM:SS. Requerido si `schedule_type=SCHEDULE_START_END`.'
+          example: '2024-08-31 23:59:59'
+          nullable: true
+        dayparting:
+          type: string
+          description: 'Horario de entrega — string de 336 chars (0/1) representando
+            48 slots de 30 min × 7 días.'
+          nullable: true
+        optimization_goal:
+          $ref: '#/components/schemas/OptimizationGoal'
+        secondary_optimization_event:
+          type: string
+          description: Evento de optimización secundario.
+          nullable: true
+        message_event_set_id:
+          type: string
+          description: 'Event set ID para messaging events. Requerido para tracking
+            de eventos de messaging.'
+          nullable: true
+        frequency:
+          type: integer
+          description: 'Frecuencia máxima de exposición por usuario. Requerido cuando
+            `frequency_schedule` se especifica.'
+          nullable: true
+        frequency_schedule:
+          type: integer
+          description: Periodo en días para la restricción de frecuencia.
+          nullable: true
+        bid_type:
+          allOf:
+          - $ref: '#/components/schemas/BidType'
+          description: 'Tipo de puja. Requerido cuando se usa puja manual (`BID_TYPE_CUSTOM`).'
+          nullable: true
+        bid_price:
+          type: number
+          format: float
+          description: 'Precio de puja. Requerido si `bid_type=BID_TYPE_CUSTOM` con
+            objetivo de clicks/views.'
+          example: 0.5
+          nullable: true
+        conversion_bid_price:
+          type: number
+          format: float
+          description: 'Precio de puja para conversiones. Requerido si optimización
+            por conversión con bid manual.'
+          nullable: true
+        deep_bid_type:
+          type: string
+          description: 'Tipo de puja para deep events (lower-funnel events).'
+          enum:
+          - VO_MIN
+          - VO_MAX
+          - VO_HIGHEST_VALUE
+          - MIN_ROAS
+          - PAYMENT_COMPLETE_ROAS
+          nullable: true
+        roas_bid:
+          type: number
+          format: float
+          description: 'ROAS objetivo. Requerido si `deep_bid_type=MIN_ROAS` o `PAYMENT_COMPLETE_ROAS`.'
+          nullable: true
+        vbo_window:
+          type: string
+          description: Ventana de Value-Based Optimization.
+          enum:
+          - SEVEN_DAYS
+          - FOURTEEN_DAYS
+          nullable: true
+        bid_display_mode:
+          type: string
+          description: Modo de visualización del bid.
+          nullable: true
+        next_day_retention:
+          type: number
+          format: float
+          description: Objetivo de retención al día siguiente (apps).
+          nullable: true
+        click_attribution_window:
+          type: string
+          description: Ventana de atribución de clics.
+          enum:
+          - 'OFF'
+          - ONE_DAY
+          - SEVEN_DAYS
+          - FOURTEEN_DAYS
+          - TWENTY_EIGHT_DAYS
+          example: SEVEN_DAYS
+          nullable: true
+        engaged_view_attribution_window:
+          type: string
+          description: Ventana de atribución de Engaged Views.
+          enum:
+          - 'OFF'
+          - ONE_DAY
+          nullable: true
+        view_attribution_window:
+          type: string
+          description: Ventana de atribución de visualizaciones.
+          enum:
+          - 'OFF'
+          - ONE_DAY
+          - SEVEN_DAYS
+          example: ONE_DAY
+          nullable: true
+        attribution_event_count:
+          type: string
+          description: Modo de conteo de eventos para atribución.
+          enum:
+          - ONE
+          - EVERY
+          example: EVERY
+          nullable: true
+        billing_event:
+          $ref: '#/components/schemas/BillingEvent'
+        pacing:
+          type: string
+          description: Modo de distribución del presupuesto a lo largo del día.
+          enum:
+          - PACING_MODE_SMOOTH
+          - PACING_MODE_FAST
+          example: PACING_MODE_SMOOTH
+        statistic_type:
+          type: string
+          description: Modo de cálculo de estadísticas.
+          enum:
+          - DEFAULT
+          - CUSTOM
+          nullable: true
+        is_hfss:
+          type: boolean
+          description: Marca el ad group como HFSS (compliance UK).
+          nullable: true
+        is_lhf_compliance:
+          type: boolean
+          description: Marca el ad group como LHF compliance.
+          nullable: true
+        operation_status:
+          type: string
+          description: 'Estado operativo inicial. Default `ENABLE`.'
+          enum:
+          - ENABLE
+          - DISABLE
+          example: ENABLE
+          nullable: true
+        creative_material_mode:
+          type: string
+          description: 'Modo de material creativo. ACO = Automated Creative Optimization.'
+          enum:
+          - CUSTOM
+          - SMART_CREATIVE
+          - DYNAMIC_CREATIVE
+          - ACO
+          nullable: true
+        adgroup_app_profile_page_state:
+          type: string
+          description: Estado del Profile Page del ad group.
+          enum:
+          - 'ON'
+          - 'OFF'
+          nullable: true
+        conversion_window:
+          type: string
+          description: 'Ventana de conversión. **Deprecated** en v1.3 — usar `click_attribution_window`
+            / `view_attribution_window`.'
+          deprecated: true
+          nullable: true
+    AdGroupUpdateBody:
+      type: object
+      description: 'Cuerpo de `POST /adgroup/update/`. Sólo se actualizan los campos
+        incluidos. Para cambiar el estado, usar `/adgroup/status/update/`.'
+      required:
+      - advertiser_id
+      - adgroup_id
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        adgroup_id:
+          type: string
+          description: ID del ad group a actualizar.
+          example: '7012345678901234400'
+        adgroup_name:
+          type: string
+          description: Nuevo nombre del ad group.
+          maxLength: 512
+          nullable: true
+        catalog_authorized_bc_id:
+          type: string
+          description: BC autorizado para el catálogo.
+          nullable: true
+        deep_funnel_optimization_status:
+          type: string
+          description: Estado de Deep Funnel Optimization.
+          enum:
+          - 'ON'
+          - 'OFF'
+          nullable: true
+        deep_funnel_event_source:
+          type: string
+          description: Fuente del evento deep funnel.
+          enum:
+          - PIXEL
+          - APP
+          - OFFLINE_EVENT_SET
+          nullable: true
+        deep_funnel_event_source_id:
+          type: string
+          description: ID de la fuente.
+          nullable: true
+        deep_funnel_optimization_event:
+          type: string
+          description: Evento del deep funnel a optimizar.
+          nullable: true
+        comment_disabled:
+          type: boolean
+          nullable: true
+        share_disabled:
+          type: boolean
+          nullable: true
+        blocked_pangle_app_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        search_result_enabled:
+          type: boolean
+          nullable: true
+        automated_keywords_enabled:
+          type: boolean
+          nullable: true
+        search_keywords:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchKeyword'
+          nullable: true
+        audience_type:
+          type: string
+          enum:
+          - 'NORMAL'
+          - 'TARGETING_EXPANSION'
+          - 'CUSTOM'
+          nullable: true
+        audience_rule:
+          type: object
+          nullable: true
+        saved_audience_id:
+          type: string
+          nullable: true
+        auto_targeting_enabled:
+          type: boolean
+          deprecated: true
+          nullable: true
+        shopping_ads_retargeting_type:
+          type: string
+          enum:
+          - LAPU
+          - CAU
+          - CUSTOMIZE
+          nullable: true
+        shopping_ads_retargeting_actions_days:
+          type: integer
+          nullable: true
+        included_custom_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomAction'
+          nullable: true
+        excluded_custom_actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomAction'
+          nullable: true
+        shopping_ads_retargeting_custom_audience_relation:
+          type: string
+          enum:
+          - INCLUDE
+          - EXCLUDE
+          nullable: true
+        location_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        zipcode_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        languages:
+          type: array
+          items:
+            type: string
+          nullable: true
+        gender:
+          $ref: '#/components/schemas/Gender'
+        age_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgeGroup'
+        exclude_age_under_eighteen:
+          type: boolean
+          nullable: true
+        spending_power:
+          type: string
+          enum:
+          - ALL
+          - HIGH
+          nullable: true
+        household_income:
+          type: array
+          items:
+            type: string
+          nullable: true
+        audience_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        smart_audience_enabled:
+          type: boolean
+          nullable: true
+        excluded_audience_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        interest_category_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        interest_keyword_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        purchase_intention_keyword_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/BehaviorAction'
+          nullable: true
+        smart_interest_behavior_enabled:
+          type: boolean
+          nullable: true
+        included_pangle_audience_package_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        excluded_pangle_audience_package_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        operating_systems:
+          type: array
+          items:
+            type: string
+            enum:
+            - ANDROID
+            - IOS
+          nullable: true
+        min_android_version:
+          type: string
+          nullable: true
+        ios14_targeting:
+          type: string
+          enum:
+          - IOS14_PLUS
+          - IOS14_MINUS
+          - ALL
+          nullable: true
+        min_ios_version:
+          type: string
+          nullable: true
+        device_model_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        network_types:
+          type: array
+          items:
+            type: string
+          nullable: true
+        carrier_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        isp_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        device_price_ranges:
+          type: array
+          items:
+            type: number
+          nullable: true
+        targeting_expansion:
+          type: object
+          deprecated: true
+          properties:
+            expansion_enabled:
+              type: boolean
+            expansion_types:
+              type: array
+              items:
+                type: string
+          nullable: true
+        contextual_tag_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        brand_safety_type:
+          type: string
+          enum:
+          - NO_BRAND_SAFETY
+          - STANDARD_INVENTORY
+          - LIMITED_INVENTORY
+          - FULL_INVENTORY
+          - THIRD_PARTY
+          nullable: true
+        category_exclusion_ids:
+          type: array
+          items:
+            type: string
+          nullable: true
+        vertical_sensitivity_id:
+          type: string
+          nullable: true
+        budget:
+          type: number
+          format: float
+          description: Nuevo presupuesto. No puede ser menor al gasto acumulado.
+          example: 75.0
+          nullable: true
+        schedule_type:
+          allOf:
+          - $ref: '#/components/schemas/ScheduleType'
+          nullable: true
+        schedule_start_time:
+          type: string
+          description: 'Inicio en UTC. Requerido si se cambia `schedule_type`.'
+          nullable: true
+        schedule_end_time:
+          type: string
+          description: 'Fin en UTC. Requerido si `schedule_type=SCHEDULE_START_END`.'
+          example: '2024-09-30 23:59:59'
+          nullable: true
+        dayparting:
+          type: string
+          nullable: true
+        frequency:
+          type: integer
+          nullable: true
+        frequency_schedule:
+          type: integer
+          nullable: true
+        secondary_optimization_event:
+          type: string
+          nullable: true
+        bid_type:
+          allOf:
+          - $ref: '#/components/schemas/BidType'
+          nullable: true
+        bid_price:
+          type: number
+          format: float
+          example: 0.6
+          nullable: true
+        conversion_bid_price:
+          type: number
+          format: float
+          description: Precio de puja por conversión.
+          example: 0.3
+          nullable: true
+        deep_bid_type:
+          type: string
+          enum:
+          - VO_MIN
+          - VO_MAX
+          - VO_HIGHEST_VALUE
+          - MIN_ROAS
+          - PAYMENT_COMPLETE_ROAS
+          nullable: true
+        roas_bid:
+          type: number
+          format: float
+          nullable: true
+        deep_cpa_bid:
+          type: number
+          format: float
+          description: CPA bid para deep events.
+          nullable: true
+        next_day_retention:
+          type: number
+          format: float
+          nullable: true
+        pacing:
+          type: string
+          enum:
+          - PACING_MODE_SMOOTH
+          - PACING_MODE_FAST
+          nullable: true
+        is_hfss:
+          type: boolean
+          nullable: true
+        is_lhf_compliance:
+          type: boolean
+          nullable: true
+    AdGroupStatusUpdateBody:
+      type: object
+      required:
+      - advertiser_id
+      - adgroup_ids
+      - operation_status
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        adgroup_ids:
+          type: array
+          description: Lista de IDs de ad groups a actualizar. Máx. 100 por solicitud.
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+          example:
+          - '7012345678901234400'
+        operation_status:
+          type: string
+          description: 'Estado operativo a establecer. Use `DELETE` para eliminar permanentemente
+            el ad group (la API oficial no expone un endpoint `/adgroup/delete/` separado).'
+          enum:
+          - ENABLE
+          - DISABLE
+          - DELETE
+          example: ENABLE
+        allow_partial_success:
+          type: boolean
+          description: 'Si se establece `true`, la API procesa los ad groups que sí
+            se puedan actualizar y retorna los errores específicos de los que no.
+            Por defecto `false` (la operación falla en bloque si algún ID es inválido).'
+          example: false
+          nullable: true
+    AdGroupInfo:
+      type: object
+      description: Información de un ad group.
+      properties:
+        adgroup_id:
+          type: string
+          example: '7012345678901234400'
+        campaign_id:
+          type: string
+          example: '7012345678901234300'
+        advertiser_id:
+          type: string
+          example: '7012345678901234689'
+        adgroup_name:
+          type: string
+          example: Ad Group Mujeres 18-34 MX
+        placement_type:
+          $ref: '#/components/schemas/PlacementType'
+        placements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Placement'
+        promotion_type:
+          $ref: '#/components/schemas/PromotionType'
+        optimization_goal:
+          $ref: '#/components/schemas/OptimizationGoal'
+        bid_type:
+          $ref: '#/components/schemas/BidType'
+        bid_price:
+          type: number
+          format: float
+          nullable: true
+        budget_mode:
+          $ref: '#/components/schemas/BudgetMode'
+        budget:
+          type: number
+          format: float
+        schedule_type:
+          $ref: '#/components/schemas/ScheduleType'
+        schedule_start_time:
+          type: string
+          example: '2024-06-01 00:00:00'
+        schedule_end_time:
+          type: string
+          example: '2024-08-31 23:59:59'
+        billing_event:
+          $ref: '#/components/schemas/BillingEvent'
+        age_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgeGroup'
+        gender:
+          $ref: '#/components/schemas/Gender'
+        location_ids:
+          type: array
+          items:
+            type: string
+        operation_status:
+          $ref: '#/components/schemas/OperationStatus'
+        status:
+          $ref: '#/components/schemas/DeliveryStatus'
+        landing_page_url:
+          type: string
+          format: uri
+        pixel_id:
+          type: string
+          nullable: true
+        app_id:
+          type: string
+          nullable: true
+        create_time:
+          type: string
+          example: '2024-01-01 10:00:00'
+        modify_time:
+          type: string
+          example: '2024-01-02 08:30:00'
+    AdGroupCreateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            adgroup_id:
+              type: string
+              example: '7012345678901234400'
+    AdGroupUpdateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            adgroup_id:
+              type: string
+              example: '7012345678901234400'
+    AdGroupStatusUpdateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            adgroup_ids:
+              type: array
+              items:
+                type: string
+              example:
+              - '7012345678901234400'
+    AdGroupGetResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/AdGroupInfo'
+            page_info:
+              $ref: '#/components/schemas/PageInfo'
+    AdCreativeBase:
+      type: object
+      description: 'Campos comunes de creatividad para crear y actualizar ads. La
+        doc oficial expone ~75 campos dentro de `creatives[]`. Muchos son condicionales
+        en función de `ad_format`, `creative_type`, `promotion_type` del ad group y
+        `product_source`.'
+      properties:
+        ad_name:
+          type: string
+          description: 'Nombre del anuncio. Máx. 512 caracteres, sin emojis. Si se
+            envía `""` (string vacío), TikTok genera el nombre automáticamente como
+            `ad_<id>`.'
+          maxLength: 512
+          example: Ad Verano Video Principal
+        identity_type:
+          type: string
+          description: Tipo de identidad TikTok para el anuncio.
+          enum:
+          - CUSTOMIZED_USER
+          - AUTH_CODE
+          - TT_USER
+          - BC_AUTH_TT
+        identity_id:
+          type: string
+          description: ID de identidad TikTok (Spark Ads / cuenta de marca).
+        identity_authorized_bc_id:
+          type: string
+          description: BC autorizado cuando `identity_type=BC_AUTH_TT`.
+          nullable: true
+        catalog_id:
+          type: string
+          description: ID del catálogo. Requerido para catalog ads.
+          nullable: true
+        product_specific_type:
+          type: string
+          description: Tipo específico de producto.
+          enum:
+          - SET
+          - PRODUCT
+          - VEHICLE
+          - SHOWCASE
+          nullable: true
+        item_group_ids:
+          type: array
+          description: IDs de grupos de productos. Requerido para algunos product_specific_type.
+          items:
+            type: string
+          nullable: true
+        product_set_id:
+          type: string
+          description: ID del product set.
+          nullable: true
+        sku_ids:
+          type: array
+          description: SKUs específicos a destacar.
+          items:
+            type: string
+          nullable: true
+        vehicle_ids:
+          type: array
+          description: IDs de vehículos para vehicle ads.
+          items:
+            type: string
+          nullable: true
+        showcase_products:
+          type: array
+          description: Productos a mostrar en showcase ads.
+          items:
+            type: object
+          nullable: true
+        ad_format:
+          $ref: '#/components/schemas/AdFormat'
+        vertical_video_strategy:
+          type: string
+          description: Estrategia de video vertical.
+          enum:
+          - SINGLE_VIDEO
+          - CUSTOMIZE_FOR_EACH_PLACEMENT
+          nullable: true
+        dynamic_format:
+          type: string
+          description: Formato dinámico para creative.
+          nullable: true
+        video_id:
+          type: string
+          description: Requerido para SINGLE_VIDEO y SPARK_ADS.
+          example: v10033g50024n5jn7eg0
+          nullable: true
+        image_ids:
+          type: array
+          description: Requerido para CAROUSEL_ADS e IMAGE_ADS.
+          items:
+            type: string
+          maxItems: 10
+          example: []
+          nullable: true
+        carousel_image_index:
+          type: integer
+          description: Índice de la imagen en carrusel a destacar.
+          nullable: true
+        end_card_cta:
+          type: string
+          description: CTA del end card.
+          nullable: true
+        product_display_field_list:
+          type: array
+          description: Campos del producto a mostrar.
+          items:
+            type: string
+          nullable: true
+        auto_disclaimer_types:
+          type: array
+          description: Tipos de disclaimer auto-aplicados.
+          items:
+            type: string
+          nullable: true
+        music_id:
+          type: string
+          description: ID de la música a usar.
+          nullable: true
+        tiktok_item_id:
+          type: string
+          description: ID del post orgánico a amplificar (Spark Ads).
+          nullable: true
+        promotional_music_disabled:
+          type: boolean
+          description: Deshabilita música promocional.
+          nullable: true
+        item_duet_status:
+          type: string
+          description: Estado de duets para el item.
+          enum:
+          - 'ON'
+          - 'OFF'
+          nullable: true
+        item_stitch_status:
+          type: string
+          description: Estado de stitches para el item.
+          enum:
+          - 'ON'
+          - 'OFF'
+          nullable: true
+        dark_post_status:
+          type: string
+          description: Si el ad es Dark Post (no aparece en perfil).
+          enum:
+          - 'ON'
+          - 'OFF'
+          nullable: true
+        shopping_ads_video_package_id:
+          type: string
+          description: ID del package de video para shopping ads.
+          nullable: true
+        ad_text:
+          type: string
+          description: Copy del anuncio. Máx. 100 caracteres.
+          maxLength: 100
+          example: No te pierdas nuestra oferta de verano
+          nullable: true
+        ad_texts:
+          type: array
+          description: Lista de copies (multi-text creative).
+          items:
+            type: string
+          nullable: true
+        call_to_action:
+          $ref: '#/components/schemas/CallToAction'
+        call_to_action_id:
+          type: string
+          description: ID de un CTA personalizado.
+          nullable: true
+        card_id:
+          type: string
+          description: ID del card adjunto al ad.
+          nullable: true
+        landing_page_url:
+          type: string
+          format: uri
+          example: https://example.com/verano
+          description: 'URL de destino. Requerido si `promotion_type=WEBSITE`.'
+          nullable: true
+        utm_params:
+          type: array
+          items:
+            $ref: '#/components/schemas/UtmParam'
+          example: []
+        page_id:
+          type: integer
+          description: ID de la Instant Page.
+          nullable: true
+        cpp_url:
+          type: string
+          format: uri
+          description: URL de Custom Profile Page.
+          nullable: true
+        tiktok_page_category:
+          type: string
+          description: Categoría de TikTok Page.
+          nullable: true
+        phone_region_code:
+          type: string
+          nullable: true
+        phone_region_calling_code:
+          type: string
+          nullable: true
+        phone_number:
+          type: string
+          nullable: true
+        creative_auto_enhancement_strategy_list:
+          type: array
+          description: Estrategias de auto-enhancement para creatives.
+          items:
+            type: string
+          nullable: true
+        deeplink:
+          type: string
+          description: URL de deeplink para redirigir a una sección específica de la app.
+          example: myapp://home/offers
+          nullable: true
+        deeplink_type:
+          type: string
+          enum:
+          - NORMAL
+          - DEFERRED_DEEPLINK
+          example: NORMAL
+          nullable: true
+        deeplink_format_type:
+          type: string
+          description: Formato del deeplink.
+          nullable: true
+        shopping_ads_deeplink_type:
+          type: string
+          description: Tipo de deeplink para shopping ads.
+          nullable: true
+        deeplink_utm_params:
+          type: array
+          description: UTMs específicos para el deeplink.
+          items:
+            $ref: '#/components/schemas/UtmParam'
+          nullable: true
+        shopping_ads_fallback_type:
+          type: string
+          description: Tipo de fallback cuando deeplink no funciona.
+          nullable: true
+        fallback_type:
+          type: string
+          description: Tipo de fallback genérico.
+          nullable: true
+        dynamic_destination:
+          type: string
+          description: Destino dinámico (ej. site link).
+          nullable: true
+        instant_product_page_used:
+          type: boolean
+          description: Si se usa Instant Product Page como destino.
+          nullable: true
+        page_image_index:
+          type: integer
+          description: Índice de imagen en la Instant Page.
+          nullable: true
+        auto_message_id:
+          type: string
+          description: ID de mensaje automático para messaging ads.
+          nullable: true
+        aigc_disclosure_type:
+          type: string
+          description: Tipo de disclosure para contenido generado por AI (AIGC).
+          nullable: true
+        disclaimer_type:
+          type: string
+          description: Tipo de disclaimer.
+          nullable: true
+        disclaimer_text:
+          type: object
+          description: Texto del disclaimer (objeto con campos localizados).
+          nullable: true
+        disclaimer_clickable_texts:
+          type: array
+          description: Textos clickeables dentro del disclaimer.
+          items:
+            type: object
+          nullable: true
+        tracking_pixel_id:
+          type: integer
+          description: Pixel ID para tracking del ad.
+          nullable: true
+        tracking_app_id:
+          type: string
+          description: App ID para tracking del ad.
+          nullable: true
+        tracking_offline_event_set_ids:
+          type: array
+          description: IDs de offline event sets.
+          items:
+            type: string
+          nullable: true
+        tracking_message_event_set_id:
+          type: string
+          description: Event set ID para mensajería.
+          nullable: true
+        viewability_postbid_partner:
+          type: string
+          enum:
+          - IAS
+          - DOUBLEVERIFY
+          - MOAT
+          nullable: true
+        viewability_vast_url:
+          type: string
+          format: uri
+          description: URL de VAST para viewability. Requerido si `viewability_postbid_partner`
+            está presente.
+          nullable: true
+        brand_safety_postbid_partner:
+          type: string
+          enum:
+          - IAS
+          - DOUBLEVERIFY
+          nullable: true
+        brand_safety_vast_url:
+          type: string
+          format: uri
+          description: URL de VAST para brand safety. Requerido si `brand_safety_postbid_partner`
+            está presente.
+          nullable: true
+        impression_tracking_url:
+          type: string
+          format: uri
+          nullable: true
+        click_tracking_url:
+          type: string
+          format: uri
+          nullable: true
+        playable_url:
+          type: string
+          format: uri
+          description: URL de playable ad.
+          nullable: true
+        operation_status:
+          type: string
+          description: 'Estado operativo inicial del ad. Default `ENABLE`.'
+          enum:
+          - ENABLE
+          - DISABLE
+          nullable: true
+        creative_type:
+          allOf:
+          - $ref: '#/components/schemas/CreativeType'
+          description: Tipo de creatividad. Requerido para algunos formatos.
+          nullable: true
+        video_view_tracking_url:
+          type: string
+          format: uri
+          nullable: true
+        app_name:
+          type: string
+          description: Nombre de la app que se mostrará en el anuncio.
+          example: Mi App
+          nullable: true
+        display_name:
+          type: string
+          description: Nombre de marca. Máx. 40 caracteres.
+          maxLength: 40
+          example: Mi Marca
+          nullable: true
+        avatar_icon_web_uri:
+          type: string
+          format: uri
+          description: URI del ícono de avatar.
+          nullable: true
+        creative_authorized:
+          type: boolean
+          description: Marca el creative como autorizado por el creador.
+          nullable: true
+        schedule_id:
+          type: string
+          description: ID del schedule asociado al ad.
+          nullable: true
+        profile_image:
+          type: string
+          description: 'ID de imagen de perfil. Aplicable para SPARK_ADS legacy.'
+          nullable: true
+        disclaimer:
+          type: string
+          description: 'Texto de disclaimer legal. Máx. 100 caracteres. **Deprecated**
+            — usar `disclaimer_type` + `disclaimer_text`.'
+          maxLength: 100
+          deprecated: true
+          nullable: true
+    AdCreativeCreate:
+      allOf:
+      - $ref: '#/components/schemas/AdCreativeBase'
+      required:
+      - ad_name
+      - identity_type
+      - identity_id
+      - ad_format
+      description: Creatividad para crear un nuevo anuncio.
+    AdCreativeUpdate:
+      allOf:
+      - $ref: '#/components/schemas/AdCreativeBase'
+      - type: object
+        required:
+        - ad_id
+        properties:
+          ad_id:
+            type: string
+            description: ID del anuncio a actualizar.
+            example: '7012345678901234500'
+      description: Creatividad para actualizar un anuncio existente.
+    AdCreateBody:
+      type: object
+      required:
+      - advertiser_id
+      - adgroup_id
+      - creatives
+      properties:
+        advertiser_id:
+          type: string
+          example: '7012345678901234689'
+        adgroup_id:
+          type: string
+          description: ID del ad group donde se crearán los anuncios.
+          example: '7012345678901234400'
+        creatives:
+          type: array
+          description: Lista de creatividades. Mínimo 1, máximo 20.
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/AdCreativeCreate'
+    AdUpdateBody:
+      type: object
+      description: 'Cuerpo de `POST /ad/update/`. Permite actualizar hasta 20 creatives.'
+      required:
+      - advertiser_id
+      - adgroup_id
+      - creatives
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        adgroup_id:
+          type: string
+          description: ID del ad group que contiene los anuncios a actualizar.
+          example: '7012345678901234400'
+        patch_update:
+          type: boolean
+          description: 'Si `true`, sólo se actualizan los campos enviados en cada
+            creative (patch semántica). Si `false` (default), los campos no enviados
+            se reinician a su default. Recomendado `true` para preservar campos.'
+          example: true
+          nullable: true
+        creatives:
+          type: array
+          description: Lista de creatividades a actualizar. Cada item debe incluir
+            `ad_id`.
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/AdCreativeUpdate'
+    AdStatusUpdateBody:
+      type: object
+      description: 'Cuerpo de `POST /ad/status/update/`. Debe incluirse exactamente
+        UNO de `ad_ids` o `aco_ad_ids` (mutuamente excluyentes).'
+      required:
+      - advertiser_id
+      - operation_status
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        ad_ids:
+          type: array
+          description: 'Lista de IDs de anuncios estándar. Requerido si NO se usa `aco_ad_ids`.
+            Máx. 100 por solicitud.'
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+          example:
+          - '7012345678901234500'
+        aco_ad_ids:
+          type: array
+          description: 'Lista de IDs de anuncios ACO (Automated Creative Optimization).
+            Requerido si NO se usa `ad_ids`. Máx. 100 por solicitud.'
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+        operation_status:
+          type: string
+          description: 'Estado operativo a establecer. Use `DELETE` para eliminar permanentemente
+            el anuncio (la API oficial no expone un endpoint `/ad/delete/` separado).'
+          enum:
+          - ENABLE
+          - DISABLE
+          - DELETE
+          example: DISABLE
+    AdInfo:
+      type: object
+      description: Información completa de un anuncio.
+      properties:
+        ad_id:
+          type: string
+          example: '7012345678901234500'
+        adgroup_id:
+          type: string
+          example: '7012345678901234400'
+        campaign_id:
+          type: string
+          example: '7012345678901234300'
+        advertiser_id:
+          type: string
+          example: '7012345678901234689'
+        ad_name:
+          type: string
+          example: Ad Verano Video Principal
+        ad_format:
+          $ref: '#/components/schemas/AdFormat'
+        ad_text:
+          type: string
+          example: No te pierdas nuestra oferta de verano
+        landing_page_url:
+          type: string
+          format: uri
+        display_name:
+          type: string
+          example: Mi Marca
+        video_id:
+          type: string
+          example: v10033g50024n5jn7eg0
+        image_ids:
+          type: array
+          items:
+            type: string
+        call_to_action:
+          $ref: '#/components/schemas/CallToAction'
+        creative_type:
+          $ref: '#/components/schemas/CreativeType'
+        operation_status:
+          $ref: '#/components/schemas/OperationStatus'
+        status:
+          $ref: '#/components/schemas/DeliveryStatus'
+        audit_reason:
+          type: string
+          description: Motivo de rechazo en auditoría.
+          example: ''
+        create_time:
+          type: string
+          example: '2024-01-01 10:00:00'
+        modify_time:
+          type: string
+          example: '2024-01-02 08:30:00'
+    AdCreateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            ad_ids:
+              type: array
+              items:
+                type: string
+              example:
+              - '7012345678901234500'
+    AdUpdateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            ad_ids:
+              type: array
+              items:
+                type: string
+              example:
+              - '7012345678901234500'
+    AdStatusUpdateResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            ad_ids:
+              type: array
+              items:
+                type: string
+              example:
+              - '7012345678901234500'
+    AdGetResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/AdInfo'
+            page_info:
+              $ref: '#/components/schemas/PageInfo'
+    AdvertiserInfo:
+      type: object
+      description: Información de una cuenta de advertiser.
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        advertiser_name:
+          type: string
+          description: Nombre de la cuenta del advertiser.
+          example: Mi Empresa S.A.
+        timezone:
+          type: string
+          description: Zona horaria de la cuenta. Formato IANA.
+          example: America/Mexico_City
+        currency:
+          type: string
+          description: Moneda de la cuenta (ISO 4217).
+          example: MXN
+        status:
+          type: string
+          description: Estado de la cuenta.
+          enum:
+          - STATUS_ENABLE
+          - STATUS_DISABLE
+          - STATUS_PUNISH
+          example: STATUS_ENABLE
+        country:
+          type: string
+          description: País de la cuenta (ISO 3166-1 alpha-2).
+          example: MX
+        industry:
+          type: string
+          description: Industria o categoría del advertiser.
+          example: Retail
+        description:
+          type: string
+          description: Descripción del advertiser.
+          example: Tienda de ropa y accesorios
+        create_time:
+          type: integer
+          description: Timestamp Unix de creación de la cuenta.
+          example: 1704067200
+    AdvertiserGetResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              description: Lista de advertisers autorizados.
+              items:
+                $ref: '#/components/schemas/AdvertiserInfo'
+    VideoAssetInfo:
+      type: object
+      description: Información de un asset de video.
+      properties:
+        video_id:
+          type: string
+          description: ID único del video asset.
+          example: v10033g50024n5jn7eg0
+        material_id:
+          type: string
+          description: ID de material (librería).
+          example: '7012345678901234001'
+        video_name:
+          type: string
+          description: Nombre del video.
+          example: Mi Video Verano 2024
+        size:
+          type: integer
+          description: Tamaño del archivo en bytes.
+          example: 10485760
+        width:
+          type: integer
+          description: Ancho del video en píxeles.
+          example: 1080
+        height:
+          type: integer
+          description: Alto del video en píxeles.
+          example: 1920
+        duration:
+          type: number
+          format: float
+          description: Duración del video en segundos.
+          example: 15.0
+        format:
+          type: string
+          description: Formato del archivo.
+          enum:
+          - mp4
+          - mov
+          - mpeg
+          - avi
+          - gif
+          example: mp4
+        cover_url:
+          type: string
+          description: URL del thumbnail/cover del video.
+          format: uri
+          example: https://p16-tiktokads.com/img/cover.jpg
+        preview_url:
+          type: string
+          description: URL de preview del video.
+          format: uri
+        preview_url_expire_time:
+          type: string
+          description: Fecha de expiración de la URL de preview. Formato YYYY-MM-DD HH:MM:SS.
+          example: '2024-12-31 23:59:59'
+        signature:
+          type: string
+          description: Firma MD5 del archivo de video.
+          example: abc123def456
+        allow_download:
+          type: boolean
+          description: Si el video puede descargarse.
+          example: false
+        allow_edit:
+          type: boolean
+          description: Si el video puede editarse.
+          example: true
+        classified_status:
+          type: string
+          description: Estado de clasificación de contenido.
+          enum:
+          - UNCLASSIFIED
+          - PASS
+          - REJECT
+          example: PASS
+        create_time:
+          type: integer
+          description: Timestamp Unix de creación.
+          example: 1704067200
+        modify_time:
+          type: integer
+          description: Timestamp Unix de última modificación.
+          example: 1704153600
+    VideoAssetSearchResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/VideoAssetInfo'
+            page_info:
+              $ref: '#/components/schemas/PageInfo'
+    VideoAssetInfoResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/VideoAssetInfo'
+    VideoUploadBody:
+      type: object
+      description: 'Cuerpo multipart de `POST /file/video/ad/upload/`. `upload_type`
+        es **opcional** (default `UPLOAD_BY_FILE`). Según el `upload_type`, exactamente
+        uno de `video_file`, `video_url`, `file_id` o `video_id` es requerido.'
+      required:
+      - advertiser_id
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        upload_type:
+          type: string
+          description: 'Método de carga del video. Default: `UPLOAD_BY_FILE`.
+
+            - `UPLOAD_BY_FILE`: multipart/form-data con el binario del video.
+
+            - `UPLOAD_BY_URL`: URL pública (TikTok descarga el video).
+
+            - `UPLOAD_BY_FILE_ID`: ID de un archivo ya subido a Asset Library.
+
+            - `UPLOAD_BY_VIDEO_ID`: ID de un video TikTok orgánico (Spark Ads).'
+          enum:
+          - UPLOAD_BY_FILE
+          - UPLOAD_BY_URL
+          - UPLOAD_BY_FILE_ID
+          - UPLOAD_BY_VIDEO_ID
+          example: UPLOAD_BY_FILE
+          nullable: true
+        file_name:
+          type: string
+          description: Nombre del archivo de video. Máx. 100 caracteres.
+          maxLength: 100
+          example: Mi Video Verano 2024
+          nullable: true
+        video_file:
+          type: string
+          format: binary
+          description: 'Archivo de video binario. Requerido si `upload_type=UPLOAD_BY_FILE`.'
+          nullable: true
+        video_signature:
+          type: string
+          description: 'MD5 del archivo de video. Requerido para verificación de integridad
+            cuando se usa `UPLOAD_BY_FILE`.'
+          nullable: true
+        video_url:
+          type: string
+          format: uri
+          description: 'URL pública del video. Requerido si `upload_type=UPLOAD_BY_URL`.'
+          example: https://example.com/video.mp4
+          nullable: true
+        file_id:
+          type: string
+          description: 'ID de un archivo ya subido a la Asset Library. Requerido
+            si `upload_type=UPLOAD_BY_FILE_ID`. (En v1.3 este campo se llama `file_id`,
+            no `video_file_id` como en v1.2.)'
+          nullable: true
+        video_id:
+          type: string
+          description: 'ID de video TikTok orgánico existente. Requerido si `upload_type=UPLOAD_BY_VIDEO_ID`.'
+          nullable: true
+        is_third_party:
+          type: boolean
+          description: Indica si el video proviene de un proveedor de terceros.
+          example: false
+          nullable: true
+        flaw_detect:
+          type: boolean
+          description: Habilita la detección automática de defectos en el video (duración,
+            resolución, codec, etc.). Si se detectan defectos y `auto_fix_enabled=false`,
+            la API retorna error con los tipos de fallo. Si `auto_fix_enabled=true`,
+            TikTok corrige los defectos automáticamente y retorna `fix_task_id`.
+          example: true
+          nullable: true
+        auto_fix_enabled:
+          type: boolean
+          description: Permite a TikTok ajustar automáticamente el video si no cumple
+            los requisitos. Funciona con `flaw_detect=true`.
+          example: false
+          nullable: true
+        auto_bind_enabled:
+          type: boolean
+          description: Habilita la asociación automática del video con el advertiser.
+          example: true
+          nullable: true
+    VideoUploadResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            video_id:
+              type: string
+              description: ID del video subido.
+              example: v10033g50024n5jn7eg0
+            video_name:
+              type: string
+              example: Mi Video Verano 2024
+            size:
+              type: integer
+              description: Tamaño en bytes.
+              example: 10485760
+            width:
+              type: integer
+              example: 1080
+            height:
+              type: integer
+              example: 1920
+            duration:
+              type: number
+              format: float
+              description: Duración en segundos.
+              example: 15.0
+            format:
+              type: string
+              example: mp4
+            signature:
+              type: string
+              description: Firma MD5 del archivo.
+              example: abc123def456
+            cover_url:
+              type: string
+              format: uri
+            video_cover_url:
+              type: string
+              format: uri
+            fix_task_id:
+              type: string
+              description: ID de la tarea de corrección automática. Presente cuando `flaw_detect=true` y `auto_fix_enabled=true`
+                y se detectaron defectos que fueron corregidos.
+              nullable: true
+              example: fix_task_abc123
+            flaw_types:
+              type: array
+              description: Lista de tipos de defectos detectados en el video. Presente cuando `flaw_detect=true` y se encontraron
+                problemas.
+              items:
+                type: string
+                enum:
+                - DURATION_OUT_OF_RANGE
+                - RESOLUTION_OUT_OF_RANGE
+                - FRAME_RATE_OUT_OF_RANGE
+                - BITRATE_OUT_OF_RANGE
+                - FILE_SIZE_OUT_OF_RANGE
+                - FORMAT_UNSUPPORTED
+                - CODEC_UNSUPPORTED
+              nullable: true
+              example: []
+    ImageAssetInfo:
+      type: object
+      description: Información de un asset de imagen.
+      properties:
+        image_id:
+          type: string
+          description: ID único del image asset.
+          example: ad-image-aaaaaaaaaaaaaaa1
+        material_id:
+          type: string
+          description: ID de material (librería).
+          example: '7012345678901234002'
+        image_name:
+          type: string
+          description: Nombre de la imagen.
+          example: Banner Verano 2024
+        size:
+          type: integer
+          description: Tamaño del archivo en bytes.
+          example: 204800
+        width:
+          type: integer
+          description: Ancho de la imagen en píxeles.
+          example: 1080
+        height:
+          type: integer
+          description: Alto de la imagen en píxeles.
+          example: 1080
+        format:
+          type: string
+          description: Formato del archivo.
+          enum:
+          - jpg
+          - jpeg
+          - png
+          - gif
+          - webp
+          example: jpg
+        url:
+          type: string
+          description: URL de la imagen en el CDN de TikTok.
+          format: uri
+          example: https://p16-tiktokads.com/img/abc123~tplv.image
+        signature:
+          type: string
+          description: Firma MD5 del archivo.
+          example: def456abc789
+        classified_status:
+          type: string
+          description: Estado de clasificación de contenido.
+          enum:
+          - UNCLASSIFIED
+          - PASS
+          - REJECT
+          example: PASS
+        create_time:
+          type: integer
+          description: Timestamp Unix de creación.
+          example: 1704067200
+        modify_time:
+          type: integer
+          description: Timestamp Unix de última modificación.
+          example: 1704153600
+    ImageAssetSearchResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/ImageAssetInfo'
+            page_info:
+              $ref: '#/components/schemas/PageInfo'
+    ImageAssetInfoResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/ImageAssetInfo'
+    ImageUploadBody:
+      type: object
+      description: 'Cuerpo multipart de `POST /file/image/ad/upload/`. Según el `upload_type`,
+        exactamente uno de `image_file`, `image_url` o `file_id` es requerido.'
+      required:
+      - advertiser_id
+      - upload_type
+      properties:
+        advertiser_id:
+          type: string
+          description: ID del advertiser.
+          example: '7012345678901234689'
+        upload_type:
+          type: string
+          description: 'Método de carga de la imagen:
+
+            - `UPLOAD_BY_FILE`: multipart/form-data con el archivo binario.
+
+            - `UPLOAD_BY_URL`: URL pública (TikTok descarga la imagen).
+
+            - `UPLOAD_BY_FILE_ID`: ID de un archivo ya subido a Asset Library.'
+          enum:
+          - UPLOAD_BY_FILE
+          - UPLOAD_BY_URL
+          - UPLOAD_BY_FILE_ID
+          example: UPLOAD_BY_FILE
+        file_name:
+          type: string
+          description: Nombre del archivo de imagen. Máx. 100 caracteres.
+          maxLength: 100
+          example: Banner Verano 2024
+          nullable: true
+        image_file:
+          type: string
+          format: binary
+          description: 'Archivo de imagen binario. Requerido si `upload_type=UPLOAD_BY_FILE`.'
+          nullable: true
+        image_signature:
+          type: string
+          description: 'MD5 del archivo de imagen. Requerido para verificación de
+            integridad cuando se usa `UPLOAD_BY_FILE`.'
+          nullable: true
+        image_url:
+          type: string
+          format: uri
+          description: 'URL pública de la imagen. Requerido si `upload_type=UPLOAD_BY_URL`.'
+          example: https://example.com/image.jpg
+          nullable: true
+        file_id:
+          type: string
+          description: 'ID de un archivo ya subido a la Asset Library. Requerido
+            si `upload_type=UPLOAD_BY_FILE_ID`.'
+          nullable: true
+    ImageUploadResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            image_id:
+              type: string
+              description: ID de la imagen subida.
+              example: ad-image-aaaaaaaaaaaaaaa1
+            image_name:
+              type: string
+              example: Banner Verano 2024
+            size:
+              type: integer
+              example: 204800
+            width:
+              type: integer
+              example: 1080
+            height:
+              type: integer
+              example: 1080
+            format:
+              type: string
+              example: jpg
+            url:
+              type: string
+              format: uri
+              example: https://p16-tiktokads.com/img/abc123~tplv.image
+            signature:
+              type: string
+              example: def456abc789
+    IdentityInfo:
+      type: object
+      description: Información de una identidad TikTok para uso en ads.
+      properties:
+        identity_id:
+          type: string
+          description: ID único de la identidad.
+          example: '7012345678901230000'
+        identity_type:
+          type: string
+          description: Tipo de identidad.
+          enum:
+          - AUTH_CODE
+          - TT_USER
+          - BC_AUTH_TT
+          example: AUTH_CODE
+        display_name:
+          type: string
+          description: Nombre de display de la cuenta TikTok.
+          example: Mi Marca Oficial
+        profile_image:
+          type: string
+          description: URL de la foto de perfil de la cuenta.
+          format: uri
+          example: https://p16-sign.tiktokcdn.com/img/profile.jpg
+        can_use_library:
+          type: boolean
+          description: Si la identidad tiene acceso a la librería de contenido.
+          example: true
+        can_push_video:
+          type: boolean
+          description: Si la identidad puede publicar videos como Spark Ads.
+          example: true
+        follower_count:
+          type: integer
+          description: Número de seguidores de la cuenta TikTok.
+          example: 15200
+        tiktok_account_id:
+          type: string
+          description: ID de la cuenta TikTok asociada.
+          example: '6878564321012345678'
+        create_time:
+          type: integer
+          description: Timestamp Unix de creación de la identidad.
+          example: 1704067200
+    IdentityGetResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          properties:
+            list:
+              type: array
+              items:
+                $ref: '#/components/schemas/IdentityInfo'
+            page_info:
+              $ref: '#/components/schemas/PageInfo'
+    VideoUpdateBody:
+      type: object
+      required:
+      - advertiser_id
+      - video_id
+      - file_name
+      properties:
+        advertiser_id:
+          type: string
+          example: '7012345678901234689'
+        video_id:
+          type: string
+          description: ID del video a actualizar.
+          example: v10033g50024n5jn7eg0
+        file_name:
+          type: string
+          description: Nuevo nombre del video. Máx. 100 caracteres.
+          maxLength: 100
+          example: Mi Video Editado
+    ImageUpdateBody:
+      type: object
+      required:
+      - advertiser_id
+      - image_id
+      - file_name
+      properties:
+        advertiser_id:
+          type: string
+          example: '7012345678901234689'
+        image_id:
+          type: string
+          description: ID de la imagen a actualizar.
+          example: ad-image-aaaaaaaaaaaaaaa1
+        file_name:
+          type: string
+          description: Nuevo nombre de la imagen. Máx. 100 caracteres.
+          maxLength: 100
+          example: Banner Editado
+    AdGroupBudgetUpdateBody:
+      type: object
+      required:
+      - advertiser_id
+      - budget_list
+      properties:
+        advertiser_id:
+          type: string
+          example: '7012345678901234689'
+        budget_list:
+          type: array
+          description: Lista de actualizaciones de presupuesto. Máx. 20 items.
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required:
+            - adgroup_id
+            - budget
+            properties:
+              adgroup_id:
+                type: string
+                example: '7012345678901234400'
+              budget:
+                type: number
+                format: float
+                description: Nuevo presupuesto del ad group.
+                example: 150.0
+    BaseSuccessResponse:
+      type: object
+      description: Respuesta estándar de éxito sin datos adicionales.
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: OK
+        request_id:
+          type: string
+          example: 20240101120000ABCDEF
+        data:
+          type: object
+          nullable: true
+          example: {}

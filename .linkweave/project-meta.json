@@ -1,0 +1,137 @@
+{
+  "extensionVersion": "1.3.1-285.dependency-hotfix",
+  "apiSpec": "tiktokads-connectivity-model\\api\\tiktok-business-api-ads-oas3.yaml",
+  "connectorName": "tiktokads",
+  "connectorVersion": "0.0.2-SNAPSHOT",
+  "connectorDescription": "tiktokads",
+  "projectBasePackage": "com::mulesoft::connectivity::tiktokads",
+  "mavenGroupId": "com.mulesoft.connectivity",
+  "connectivityModelPath": "tiktokads-connectivity-model/src/main/dw",
+  "flowModelPath": "tiktokads-flow-connector-model/src/main/dw",
+  "muleModelPath": "tiktokads-anypoint-connector-model/src/main/dw",
+  "icon": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBzdGFuZGFsb25lPSJubyI/Pgo8IURPQ1RZUEUgc3ZnIFBVQkxJQyAiLS8vVzNDLy9EVEQgU1ZHIDIwMDEwOTA0Ly9FTiIKICJodHRwOi8vd3d3LnczLm9yZy9UUi8yMDAxL1JFQy1TVkctMjAwMTA5MDQvRFREL3N2ZzEwLmR0ZCI+CjxzdmcgdmVyc2lvbj0iMS4wIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiB3aWR0aD0iMTAwMC4wMDAwMDBwdCIgaGVpZ2h0PSI1NjMuMDAwMDAwcHQiIHZpZXdCb3g9IjAgMCAxMDAwLjAwMDAwMCA1NjMuMDAwMDAwIgogcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgbWVldCI+Cgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjAwMDAwMCw1NjMuMDAwMDAwKSBzY2FsZSgwLjEwMDAwMCwtMC4xMDAwMDApIgpmaWxsPSIjMDAwMDAwIiBzdHJva2U9Im5vbmUiPgo8cGF0aCBkPSJNNTU2NyA1MzYzIGMtNCAtMyAtNyAtNTg3IC03IC0xMjk2IDAgLTExNDQgLTIgLTEyOTYgLTE2IC0xMzUxIC03MAotMjczIC0zNTYgLTQ0OSAtNjE4IC0zODEgLTMyIDggLTgzIDI3IC0xMTQgNDMgLTc3IDM3IC0xOTAgMTUwIC0yMjggMjI3IC0xOAozNSAtNTMgODIgLTg0IDExMiAtODEgNzYgLTEzNiAxNzQgLTE1NCAyNzMgLTQgMTkgNyAwIDIzIC00MyAzMyAtODYgMTA1IC0xOTQKMTUxIC0yMjcgbDMwIC0yMSAtMTAgMjcgYy0xNyA0NCAtMjMgMTY0IC0xMSAyMzQgMjQgMTQ2IDE0MCAzMTAgMjY5IDM3OCA5Ngo1MSAxNjIgNjUgMjc5IDYwIGwxMDMgLTUgMCAzMjkgMCAzMjggLTcyIDAgYy0xMDUgMCAtMzMwIC0zNSAtNDIzIC02NiAtMTg1Ci02MSAtMzMwIC0xNDkgLTQ2NSAtMjg0IC0yMjIgLTIyMCAtMzQwIC01MDcgLTM0MCAtODIwIDEgLTE5NSAzNSAtMzQwIDEyMgotNTE2IDQ2IC05MiA1NyAtMTA2IDEyNCAtMTYwIDQwIC0zMiAxMTEgLTgwIDE1NiAtMTA2IDkwIC01MiAxMDAgLTY3IDEzIC0xOQotNzMgNDAgLTEwMSA1OCAtMTcwIDExMCBsLTYwIDQ2IDM1IC00OCBjMTc1IC0yNDQgNTAwIC00MjggODEwIC00NTggNTM0IC01MwoxMDM4IDI3NiAxMjEwIDc4OSA1NyAxNzAgNjAgMjE4IDYwIDk3MCAwIDQxOSA0IDY4MiA5IDY4MiA2IDAgMTMgLTUgMTYgLTEwCjExIC0xOCAxNDcgLTEwNiAyMjAgLTE0MiAxMDggLTU1IDIwOSAtODcgMzMzIC0xMDkgMTEyIC0xOSAyNDUgLTI1IDI5MCAtMTMKbDIyIDYgMCAyOTQgMCAyOTQgLTM2IDAgYy0yNjIgMCAtNTQ4IDE2MyAtNzA3IDQwMiAtNzcgMTE2IC0xMzcgMjk4IC0xMzcgNDE1CmwwIDYzIC0zMDggMCBjLTE3MCAwIC0zMTIgLTMgLTMxNSAtN3oiLz4KPHBhdGggZD0iTTMzMjAgMTA3MCBjLTExIC0xMSAtMjAgLTMzIC0yMCAtNTAgMCAtMTcgOSAtMzkgMjAgLTUwIDQzIC00MyAxMjAKLTExIDEyMCA1MCAwIDM4IC0zMiA3MCAtNzAgNzAgLTE3IDAgLTM5IC05IC01MCAtMjB6Ii8+CjxwYXRoIGQ9Ik0zNTYwIDc1NSBsMCAtMzA1IDcwIDAgNzAgMCAwIDYzIGMwIDU1IDMgNjcgMjUgODcgMTQgMTMgMjcgMjIgMjkKMTkgMiAtMiAyNCAtNDAgNDggLTg0IGw0NiAtODAgODIgLTMgODMgLTMgLTE1IDIzIGMtNTUgODQgLTE0OCAyNDAgLTE0OCAyNDcKMCA1IDM0IDQ2IDc2IDkwIGw3NiA4MSAtNzQgMCAtNzUgMCAtNzIgLTc1IGMtNDAgLTQxIC03NSAtNzUgLTc3IC03NSAtMiAwIC00CjcyIC00IDE2MCBsMCAxNjAgLTcwIDAgLTcwIDAgMCAtMzA1eiIvPgo8cGF0aCBkPSJNNDk3MCA3NTUgbDAgLTMwNSA2NSAwIDY1IDAgMCA1OCBjMCA1MSA0IDYyIDI5IDg2IGwyOSAyOCA0OCAtODYgNDkKLTg2IDc4IDAgYzQyIDAgNzcgMiA3NyA1IDAgMyAtMzcgNjQgLTgxIDEzNiBsLTgyIDEzMSA3NyA3NyBjNDIgNDIgNzYgODAgNzYKODQgMCA0IC0zMyA3IC03MyA3IGwtNzIgMCAtNjggLTc1IGMtMzggLTQxIC03MiAtNzUgLTc4IC03NSAtNSAwIC05IDY3IC05CjE2MCBsMCAxNjAgLTY1IDAgLTY1IDAgMCAtMzA1eiIvPgo8cGF0aCBkPSJNNjYwMCA5NDMgbDAgLTExNiAtMjIgMjAgYy0zNyAzMyAtNjQgNDMgLTExOCA0MyAtMTIyIDAgLTIwMCAtODYKLTIwMCAtMjIxIDAgLTEyOCA4MyAtMjE5IDIwMCAtMjE5IDU0IDAgODEgMTAgMTE4IDQzIGwyMiAyMCAwIC0zMSAwIC0zMiA3MCAwCjcwIDAgMCAzMDUgMCAzMDUgLTcwIDAgLTcwIDAgMCAtMTE3eiBtLTMxIC0xODcgYzMyIC0zMiA0MCAtMTA3IDE3IC0xNTEgLTQ2Ci04NSAtMTYxIC02OCAtMTg2IDI2IC0zMiAxMTggODcgMjA2IDE2OSAxMjV6Ii8+CjxwYXRoIGQ9Ik0yNzQwIDk2NSBsMCAtNTUgOTAgMCA5MCAwIDAgLTIzMCAwIC0yMzAgNzAgMCA3MCAwIDAgMjMwIDAgMjMwIDg1CjAgODUgMCAwIDU1IDAgNTUgLTI0NSAwIC0yNDUgMCAwIC01NXoiLz4KPHBhdGggZD0iTTU4NTEgOTk4IGMtNSAtMTMgLTU5IC0xMzkgLTEyMCAtMjgwIC02MSAtMTQxIC0xMTEgLTI1OSAtMTExIC0yNjIKMCAtNCAzMSAtNiA2OSAtNiBsNjkgMCAyMiA1NSAyMiA1NSAxMjggMCAxMjggMCAyMiAtNTUgMjIgLTU1IDc0IDAgNzMgMCAtMzkKOTMgYy0yMSA1MCAtNzQgMTc4IC0xMTggMjgyIGwtODAgMTkwIC03NiAzIGMtNzEgMyAtNzcgMSAtODUgLTIweiBtMTIyIC0yMTUKYzIxIC01NCAzNyAtMTA0IDM3IC0xMTAgMCAtOSAtMjMgLTEzIC04MCAtMTMgLTU2IDAgLTgwIDQgLTgwIDEyIDAgMTggNzQgMjA4CjgxIDIwOCAzIDAgMjIgLTQ0IDQyIC05N3oiLz4KPHBhdGggZD0iTTQxMDAgOTMwIGwwIC02MCAtMzAgMCBjLTI5IDAgLTMwIC0yIC0zMCAtNDUgMCAtNDMgMSAtNDUgMzAgLTQ1CmwzMCAwIDAgLTExNSBjMCAtMTM1IDEyIC0xNzUgNjIgLTIwMSAzOCAtMjEgMTIzIC0yMyAxNjcgLTUgMjkgMTMgMjkgMTMgMTcKNTQgLTExIDQxIC0xMyA0MiAtNTMgNDIgLTIzIDAgLTQ1IDQgLTUwIDggLTQgNSAtMTAgNTYgLTExIDExMyBsLTQgMTA0IDYxIDAKNjEgMCAwIDQ1IDAgNDUgLTYwIDAgLTYwIDAgMCA2MCAwIDYwIC02NSAwIC02NSAwIDAgLTYweiIvPgo8cGF0aCBkPSJNNjk3MCA4OTEgYy04NSAtMTcgLTEzOCAtNzkgLTEyNiAtMTUwIDcgLTQ1IDQ3IC04MiAxMTIgLTEwNiAxMDEKLTM1IDExNiAtNDQgMTEyIC02OCAtNSAtMzQgLTgyIC0zNiAtMTUzIC0zIGwtNTUgMjUgLTIxIC00MCBjLTExIC0yMyAtMTkgLTQyCi0xNyAtNDQgMjYgLTIzIDEwNSAtNDkgMTYwIC01MyAxNTIgLTExIDI0MSA2MSAyMDkgMTY4IC0xNCA0NiAtNDIgNjYgLTE0MQoxMDAgLTYwIDIwIC03NiAyOSAtNzggNDcgLTYgNDQgNDMgNTAgMTMxIDE3IDUxIC0xOSA1MSAtMTkgNzEgMjMgMTcgMzYgMTcgMzgKMCA1MCAtMzYgMjYgLTE0NyA0NSAtMjA0IDM0eiIvPgo8cGF0aCBkPSJNMzMwMCA2NzAgbDAgLTIyMCA3MCAwIDcwIDAgMCAyMjAgMCAyMjAgLTcwIDAgLTcwIDAgMCAtMjIweiIvPgo8cGF0aCBkPSJNNDUzNSA4NzQgYy0xODAgLTY2IC0xNzkgLTM0NiAyIC00MDggNTUgLTE5IDE0NiAtMjEgMTk0IC01IDExMCAzNwoxNjggMTUwIDEzOSAyNzAgLTE2IDY0IC03NSAxMjggLTEzNiAxNDcgLTU0IDE2IC0xNDkgMTQgLTE5OSAtNHogbTE3MSAtMTE4CmMyOSAtMjkgMzQgLTQxIDM0IC04MSAwIC01MiAtMTIgLTgyIC00NCAtMTA3IC0yOSAtMjQgLTg3IC0yMyAtMTE5IDMgLTU5IDQ2Ci01NiAxNjIgNiAxOTkgNDggMzAgODMgMjYgMTIzIC0xNHoiLz4KPC9nPgo8L3N2Zz4K",
+  "buildDependencies": [
+    {
+      "groupId": "com.mulesoft.connectivity",
+      "artifactId": "connectivity-language",
+      "version": "1.5.8"
+    },
+    {
+      "groupId": "org.mule.weave",
+      "artifactId": "core",
+      "version": "2.11.0-20251202"
+    }
+  ],
+  "endpoints": [
+    {
+      "path": "/open_api/v1.3/campaign/create/",
+      "method": "post",
+      "operationName": "campaignCreate"
+    },
+    {
+      "path": "/open_api/v1.3/campaign/get/",
+      "method": "get",
+      "operationName": "campaignGet"
+    },
+    {
+      "path": "/open_api/v1.3/campaign/update/",
+      "method": "post",
+      "operationName": "campaignUpdate"
+    },
+    {
+      "path": "/open_api/v1.3/campaign/status/update/",
+      "method": "post",
+      "operationName": "campaignStatusUpdate"
+    },
+    {
+      "path": "/open_api/v1.3/adgroup/create/",
+      "method": "post",
+      "operationName": "adgroupCreate"
+    },
+    {
+      "path": "/open_api/v1.3/adgroup/get/",
+      "method": "get",
+      "operationName": "adgroupGet"
+    },
+    {
+      "path": "/open_api/v1.3/adgroup/update/",
+      "method": "post",
+      "operationName": "adgroupUpdate"
+    },
+    {
+      "path": "/open_api/v1.3/adgroup/status/update/",
+      "method": "post",
+      "operationName": "adgroupStatusUpdate"
+    },
+    {
+      "path": "/open_api/v1.3/ad/create/",
+      "method": "post",
+      "operationName": "adCreate"
+    },
+    {
+      "path": "/open_api/v1.3/ad/get/",
+      "method": "get",
+      "operationName": "adGet"
+    },
+    {
+      "path": "/open_api/v1.3/ad/update/",
+      "method": "post",
+      "operationName": "adUpdate"
+    },
+    {
+      "path": "/open_api/v1.3/ad/status/update/",
+      "method": "post",
+      "operationName": "adStatusUpdate"
+    },
+    {
+      "path": "/open_api/v1.3/identity/get/",
+      "method": "get",
+      "operationName": "getIdentities"
+    },
+    {
+      "path": "/open_api/v1.3/oauth2/advertiser/get/",
+      "method": "get",
+      "operationName": "getAdvertisers"
+    },
+    {
+      "path": "/open_api/v1.3/file/video/ad/search/",
+      "method": "get",
+      "operationName": "searchVideoAssets"
+    },
+    {
+      "path": "/open_api/v1.3/file/video/ad/info/",
+      "method": "get",
+      "operationName": "getVideoAssetInfo"
+    },
+    {
+      "path": "/open_api/v1.3/file/video/ad/upload/",
+      "method": "post",
+      "operationName": "uploadVideoAsset"
+    },
+    {
+      "path": "/open_api/v1.3/file/video/ad/update/",
+      "method": "post",
+      "operationName": "updateVideoAsset"
+    },
+    {
+      "path": "/open_api/v1.3/file/image/ad/search/",
+      "method": "get",
+      "operationName": "searchImageAssets"
+    },
+    {
+      "path": "/open_api/v1.3/file/image/ad/info/",
+      "method": "get",
+      "operationName": "getImageAssetInfo"
+    },
+    {
+      "path": "/open_api/v1.3/file/image/ad/upload/",
+      "method": "post",
+      "operationName": "uploadImageAsset"
+    },
+    {
+      "path": "/open_api/v1.3/file/image/ad/update/",
+      "method": "post",
+      "operationName": "updateImageAsset"
+    }
+  ]
+}
