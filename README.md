@@ -1,89 +1,222 @@
+# TikTok Ads Connector
 
+MuleSoft Interpreted Connectivity Connector for the **TikTok Business API v1.3**. Supports Anypoint Platform (PILOT) and Flow Designer (BETA) deployment targets.
 
-# Before you start
+---
 
-https://production-engineering.kbuild.msap.io/journey/journey-build/README.html
+## Overview
 
-- Create a repo in https://github.com/mulesoft using prodEng bot command >/prodeng create-repo
-    - Organization: mulesoft
-    - Team: team-ms-interpreted-connectivity
-    - Jenkins Job: Not Needed
-    - Unified Pipeline Onboarding: Yes
-    - Strategy: mvn-lib
-    - Product Name: interpreted-connectivity
-    - Component Name: <your saas name> eg: jira
-    - Asset type: None
-    - Template: None
+This connector integrates with the TikTok Business Ads API to manage the full advertising lifecycle: campaigns, ad groups, ads, and creative assets (images and videos). It is built with DataWeave and follows the MuleSoft Interpreted Connectivity model.
 
-- Onboard to kilonova
-``` yaml
-product: interpreted-connectivity
-component: your-component
-version: "0.1"
-profile: interpretedConnectivity
+**Connector version:** `0.0.3-SNAPSHOT`  
+**API version:** `v1.3`  
+**Base URI:** `https://business-api.tiktok.com`
 
-builder:
-  name: java-maven-lib
-  version: 11
+---
 
-componentType: library
+## Authentication
 
-notifications:
-  slackChannel: your-channel-bot
+The connector authenticates using an **OAuth 2.0 Access Token** passed as a request header (`Access-Token`).
+
+**Token flow:**
+1. Register your app at https://business-api.tiktok.com/portal and obtain your `app_id` and `secret`.
+2. Complete the OAuth authorization flow to receive an `auth_code`.
+3. Exchange the `auth_code` for an access token via `POST /open_api/v1.3/oauth2/access_token/`.
+4. Use the returned access token in the connector's connection configuration.
+
+| Token type     | Validity  |
+|----------------|-----------|
+| Access Token   | 24 hours  |
+| Refresh Token  | 1 year    |
+
+---
+
+## Supported Operations
+
+The connector exposes **20 operations** across 5 resource groups.
+
+### Campaigns
+
+| Operation | Method | Endpoint |
+|---|---|---|
+| Create Campaign | POST | `/open_api/v1.3/campaign/create/` |
+| Get Campaigns | GET | `/open_api/v1.3/campaign/get/` |
+| Update Campaign | POST | `/open_api/v1.3/campaign/update/` |
+| Update Campaign Status | POST | `/open_api/v1.3/campaign/status/update/` |
+
+**Supported objectives:** `REACH`, `TRAFFIC`, `VIDEO_VIEW`, `APP_INSTALL`, `LEAD_GENERATION`, `WEB_CONVERSIONS`, `PRODUCT_SALES`, `ENGAGEMENT`, `RF_REACH`, `RF_VIDEO_VIEW`
+
+**Budget modes:** `BUDGET_MODE_TOTAL`, `BUDGET_MODE_DAY`, `BUDGET_MODE_INFINITE`
+
+**Status values:** `ENABLE`, `DISABLE`, `DELETE` (up to 20 IDs per request)
+
+---
+
+### Ad Groups
+
+| Operation | Method | Endpoint |
+|---|---|---|
+| Create Ad Group | POST | `/open_api/v1.3/adgroup/create/` |
+| Get Ad Groups | GET | `/open_api/v1.3/adgroup/get/` |
+| Update Ad Group | POST | `/open_api/v1.3/adgroup/update/` |
+| Update Ad Group Status | POST | `/open_api/v1.3/adgroup/status/update/` |
+
+**Placement types:** `PLACEMENT_TYPE_NORMAL`, `PLACEMENT_TYPE_SEARCH`, `PLACEMENT_TYPE_AUTOMATIC`
+
+**Placements:** `PLACEMENT_TIKTOK`, `PLACEMENT_PANGLE`, `PLACEMENT_TOPFEED`, `PLACEMENT_SEARCH`, `PLACEMENT_OOBE`
+
+**Targeting options include:**
+- Location IDs, gender (`GENDER_UNLIMITED`, `MALE`, `FEMALE`)
+- Age groups: `AGE_13_17` through `AGE_55_100`
+- Device OS, network type, device price range
+- Languages, brand safety, contextual tagging
+
+**Optimization goals:** `CLICK`, `CONVERT`, `INSTALL`, `REACH`, `ENGAGEMENT`, `VIEW_CONTENT`, `PURCHASE`, `ADD_TO_CART`, `FORM`, `FOLLOWERS`, `VIDEO_PLAY`, `LEAD`
+
+**Billing events:** `CPC`, `CPM`, `CPV`, `OCPM`, `CPF`
+
+---
+
+### Ads
+
+| Operation | Method | Endpoint |
+|---|---|---|
+| Create Ads | POST | `/open_api/v1.3/ad/create/` |
+| Get Ads | GET | `/open_api/v1.3/ad/get/` |
+| Update Ads | POST | `/open_api/v1.3/ad/update/` |
+| Update Ad Status | POST | `/open_api/v1.3/ad/status/update/` |
+
+Create and update support up to **20 ads per request**.
+
+**Supported ad formats:** `SINGLE_VIDEO`, `CAROUSEL_ADS`, `COLLECTION_ADS`, `COLLECTION_ADS_CATALOG`, `DYNAMIC_ADS`, `SPARK_ADS`, `IMAGE_ADS`
+
+**Call-to-action options:** `LEARN_MORE`, `SHOP_NOW`, `SIGN_UP`, `DOWNLOAD`, `BUY_NOW`, `ORDER_NOW`, `PLAY_GAME`, `INSTALL_APP`, `GET_STARTED`, `VISIT_STORE`, and more.
+
+**Identity types (Spark Ads):** `CUSTOMIZED_USER`, `AUTH_CODE`, `TT_USER`, `BC_AUTH_TT`
+
+**Viewability/brand safety partners:** `IAS`, `DOUBLEVERIFY`, `MOAT`, `ZEFR`
+
+---
+
+### Video Assets
+
+| Operation | Method | Endpoint |
+|---|---|---|
+| Search Video Assets | GET | `/open_api/v1.3/file/video/ad/search/` |
+| Get Video Asset Info | GET | `/open_api/v1.3/file/video/ad/info/` |
+| Upload Video Asset | POST | `/open_api/v1.3/file/video/ad/upload/` |
+| Update Video Asset | POST | `/open_api/v1.3/file/video/ad/update/` |
+
+**Upload types:** `UPLOAD_BY_FILE`, `UPLOAD_BY_URL`, `UPLOAD_BY_FILE_ID`, `UPLOAD_BY_VIDEO_ID`
+
+Upload supports optional `flaw_detect`, `auto_fix_enabled`, and `auto_bind_enabled` flags.
+
+**Supported formats:** `mp4`, `mov`, `mpeg`, `avi`, `gif`
+
+---
+
+### Image Assets
+
+| Operation | Method | Endpoint |
+|---|---|---|
+| Search Image Assets | GET | `/open_api/v1.3/file/image/ad/search/` |
+| Get Image Asset Info | GET | `/open_api/v1.3/file/image/ad/info/` |
+| Upload Image Asset | POST | `/open_api/v1.3/file/image/ad/upload/` |
+| Update Image Asset | POST | `/open_api/v1.3/file/image/ad/update/` |
+
+**Upload types:** `UPLOAD_BY_FILE`, `UPLOAD_BY_URL`, `UPLOAD_BY_FILE_ID`
+
+**Supported formats:** `jpg`, `jpeg`, `png`, `gif`, `webp`
+
+---
+
+### Account & Identity
+
+| Operation | Method | Endpoint |
+|---|---|---|
+| Get Advertisers | GET | `/open_api/v1.3/oauth2/advertiser/get/` |
+| Get Identities | GET | `/open_api/v1.3/identity/get/` |
+
+**Get Advertisers** requires `app_id` and `secret` query parameters (in addition to the access token) and returns a list of advertiser accounts the token has access to, including `advertiser_id`, `advertiser_name`, `timezone`, `currency`, `country`, and `status`.
+
+**Get Identities** returns TikTok identities available for use in Spark Ads, including `identity_id`, `display_name`, `profile_image`, and `follower_count`.
+
+---
+
+## Common Parameters
+
+Most list/GET operations share these query parameters:
+
+| Parameter | Description |
+|---|---|
+| `advertiser_id` | Required. The ID of the advertiser account. |
+| `filtering` | Optional JSON object with filter conditions. |
+| `fields` | Optional array to limit returned fields. |
+| `page` | Page number (1-based). |
+| `page_size` | Number of results per page. |
+| `exclude_field_types_in_response` | E.g., `["NULL_FIELD"]` to omit null fields. |
+
+All paginated responses include: `page`, `page_size`, `total_number`, `total_page`.
+
+---
+
+## Error Handling
+
+| HTTP Status | Category | Description |
+|---|---|---|
+| 200 | Success | Request completed successfully |
+| 400 | `CLIENT_ERROR` | Invalid request parameters |
+| 401 | `CLIENT_ERROR` | Invalid or expired access token |
+| 500 | `SERVER_ERROR` | TikTok server-side error |
+
+All responses follow the TikTok standard envelope:
+```json
+{
+  "code": 0,
+  "message": "OK",
+  "request_id": "...",
+  "data": { ... }
+}
 ```
 
-# Create secrets and consume secrets
+---
 
-## Step 1
-
-- Go to https://dragon-ci.kbuild.msap.io/charlie/job/interpreted-connectivity/job/interpreted-connectivity-secrets/ and build the project with parameters:
-    - ACTION: WRITE
-    - SECRET_NAME: your secret name with mid dashes and in lowercase letters, just-like-this
-    - SECRET_VALUE: click the Change Password button and insert your secret value
-    - SECRET_DESC: a description for your secret
-    - IS_PRODUCTION: if you check this, the secret will be available for ALL your branches. If it’s not, it’ll be available ONLY to branches like master / main. IT IS NOT MANDATORY to check this for adding a new secret, it only changes the visibility of it to the branches.
-- Build the pipeline
-- The build has an interactive step that will require approval from a DIFFERENT user than the one that started the build.
-
-## Step 2
-
-- Create a PR in https://github.com/mulesoft/kilonova-pipeline-customizations/
-    - In the file for your project (i.e. interpreted-connectivity/jira/profile.yaml) create an input FOR EACH secret with the following content:
-        - name: use THE SAME NAME used in SECRET_NAME when the secrets job was ran
-        - type: token
-        - id: same value for name
-          Ask for approval using the bot /prodeng ask command in slack, providing the PR URL
-
-- Once approved, the PR should be merged automatically and the secrets should be available in a few minutes
-- [Example PR](https://github.com/mulesoft/kilonova-pipeline-customizations/pull/632/files)
-``` yaml
-- name: run-tests-test
-arguments:
-  inputs:
-    - name: interpreted-connectivity-jira-username
-      type: token
-      id: interpreted-connectivity-jira-username
-    - name: interpreted-connectivity-jira-password
-      type: token
-      id: interpreted-connectivity-jira-password
-    - name: interpreted-connectivity-jira-base-uri
-      type: token
-      id: interpreted-connectivity-jira-base-uri
-```
-## Step 3
-
-- Use the secrets as environment variables in your code.
-
-**_NOTE:_** that the name of the secret will be transformed to camel case. For example, interpreted-connectivity-jira-username will be available as **INTERPRETED_CONNECTIVITY_JIRA_USERNAME**
+## Project Structure
 
 ```
-baseUri: dw::System::envVars().INTERPRETED_CONNECTIVITY_JIRA_BASE_URI default "http://localhost:8081"
-
-username: dw::System::envVars().INTERPRETED_CONNECTIVITY_JIRA_USERNAME default "ze"
-	
-password: dw::System::envVars().INTERPRETED_CONNECTIVITY_JIRA_PASSWORD default "token"
+ms-ic-connector-tiktokads/
+├── tiktokads-connectivity-model/       # Core DataWeave operations and types
+│   ├── api/tiktok-business-api-ads-oas3.yaml
+│   └── src/main/dw/
+│       ├── connections/Connections.dwl
+│       ├── types/Types.dwl
+│       └── operations/                # 20+ operation files
+├── tiktokads-flow-connector-model/     # Flow Designer integration
+│   └── src/main/dw/
+│       ├── Connector.dwl
+│       └── operations/
+├── tiktokads-anypoint-connector-model/ # Anypoint Platform integration
+│   └── src/main/dw/
+│       ├── Connector.dwl
+│       └── operations/
+└── pom.xml
 ```
 
+---
 
+## Dependencies
 
-[Documentation](https://docs.google.com/document/d/1Is2xE2bhhX1H-Gvjmqarq5AwLCSBGnCUut3h5AsJIww)
+| Dependency | Purpose |
+|---|---|
+| DataWeave 2.8+ | Operation logic and type definitions |
+| `connectivity-language` | Core connectivity abstractions |
+| `connectivity-mule-language` | Anypoint/Mule integration |
+| `connectivity-flow-language` | Flow Designer integration |
+| `connectivity-mule-maven-plugin` | Model validation and generation |
+| DataWeave Maven Plugin | DW compilation and test execution |
+
+---
+
+## References
+
+- [TikTok Business API Docs](https://business-api.tiktok.com/portal/docs)
