@@ -4,14 +4,14 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.mulesoft.connectivity.tiktokads</groupId>
   <artifactId>tiktokads-anypoint-connector-model</artifactId>
-  <version>0.0.3-SNAPSHOT</version>
+  <version>0.0.4-SNAPSHOT</version>
   <name>tiktokads-anypoint-connector-model</name>
   <description>tiktokads</description>
   <dependencies>
     <dependency>
       <groupId>com.mulesoft.connectivity.tiktokads</groupId>
       <artifactId>tiktokads-connectivity-model</artifactId>
-      <version>0.0.3-SNAPSHOT</version>
+      <version>0.0.4-SNAPSHOT</version>
       <classifier>dw-library</classifier>
       <scope>compile</scope>
     </dependency>

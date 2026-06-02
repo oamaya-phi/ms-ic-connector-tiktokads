@@ -1,0 +1,28 @@
+%dw 2.8
+
+import OperationElement from com::mulesoft::connectivity::Metadata
+
+import alwaysMapsTo, extractRequestBody, fromMapping, mapsTo, withTransformer from com::mulesoft::connectivity::codegen::Transformation
+
+import Label from com::mulesoft::connectivity::decorator::Annotations
+
+import O_open_api_v1_3_file_video_ad_upload_post, O_open_api_v1_3_file_video_ad_upload_post_Type from com::mulesoft::connectivity::tiktokads::operations::O_open_api_v1_3_file_video_ad_upload_post
+
+type anypoint_O_open_api_v1_3_file_video_ad_upload_post_request = {
+  "uploadVideoAsset--body": @Label(value = "body")
+  O_open_api_v1_3_file_video_ad_upload_post_Type.request.body
+}
+
+var anypoint_O_open_api_v1_3_file_video_ad_upload_post_mapping = [
+  {} alwaysMapsTo "query",
+  {} alwaysMapsTo "headers",
+  {} alwaysMapsTo "cookie",
+  "uploadVideoAsset--body" mapsTo "body"
+]
+
+@OperationElement()
+var anypoint_O_open_api_v1_3_file_video_ad_upload_post = O_open_api_v1_3_file_video_ad_upload_post withTransformer {
+  in: fromMapping<anypoint_O_open_api_v1_3_file_video_ad_upload_post_request, O_open_api_v1_3_file_video_ad_upload_post_Type.request>(anypoint_O_open_api_v1_3_file_video_ad_upload_post_mapping),
+  out: extractRequestBody
+}
+

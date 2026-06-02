@@ -6,7 +6,7 @@
 
     <groupId>com.mulesoft.connectivity.tiktokads</groupId>
     <artifactId>tiktokads-parent</artifactId>
-    <version>0.0.3-SNAPSHOT</version>
+    <version>0.0.4-SNAPSHOT</version>
     <name>tiktokads-connector</name>
     <packaging>pom</packaging>
 
@@ -22,6 +22,7 @@
         <connector.name>tiktokads</connector.name>
         <!-- This property can disable the validateConnectorModel from connectivity-flow-maven-plugin -->
         <skipFlowModelValidation>false</skipFlowModelValidation>
+        <enableBinaryCompilation>false</enableBinaryCompilation>
     </properties>
 
     <modules>

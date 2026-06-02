@@ -1,4 +1,4 @@
-openapi: 3.0.3
+﻿openapi: 3.0.3
 info:
   title: TikTok for Business API — Ads
   description: "## TikTok for Business API v1.3 — Ads Suite\n\nSpec completo de los endpoints de la suite de **Ads** de TikTok\
@@ -38,7 +38,7 @@ tags:
 security:
 - AccessToken: []
 paths:
-  /open_api/v1.3/campaign/create/:
+  /open_api/v1.3/campaign/create:
     post:
       tags:
       - Campaigns
@@ -81,7 +81,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/campaign/get/:
+  /open_api/v1.3/campaign/get:
     get:
       tags:
       - Campaigns
@@ -134,7 +134,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/campaign/update/:
+  /open_api/v1.3/campaign/update:
     post:
       tags:
       - Campaigns
@@ -169,7 +169,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/campaign/status/update/:
+  /open_api/v1.3/campaign/status/update:
     post:
       tags:
       - Campaigns
@@ -204,7 +204,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/adgroup/create/:
+  /open_api/v1.3/adgroup/create:
     post:
       tags:
       - Ad Groups
@@ -264,7 +264,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/adgroup/get/:
+  /open_api/v1.3/adgroup/get:
     get:
       tags:
       - Ad Groups
@@ -316,7 +316,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/adgroup/update/:
+  /open_api/v1.3/adgroup/update:
     post:
       tags:
       - Ad Groups
@@ -352,7 +352,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/adgroup/status/update/:
+  /open_api/v1.3/adgroup/status/update:
     post:
       tags:
       - Ad Groups
@@ -387,7 +387,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/ad/create/:
+  /open_api/v1.3/ad/create:
     post:
       tags:
       - Ads
@@ -436,7 +436,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/ad/get/:
+  /open_api/v1.3/ad/get:
     get:
       tags:
       - Ads
@@ -484,7 +484,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/ad/update/:
+  /open_api/v1.3/ad/update:
     post:
       tags:
       - Ads
@@ -522,7 +522,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/ad/status/update/:
+  /open_api/v1.3/ad/status/update:
     post:
       tags:
       - Ads
@@ -557,7 +557,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/oauth2/advertiser/get/:
+  /open_api/v1.3/oauth2/advertiser/get:
     get:
       tags:
       - Advertisers
@@ -607,7 +607,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/file/video/ad/search/:
+  /open_api/v1.3/file/video/ad/search:
     get:
       tags:
       - Assets - Video
@@ -648,7 +648,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/file/video/ad/info/:
+  /open_api/v1.3/file/video/ad/info:
     get:
       tags:
       - Assets - Video
@@ -677,7 +677,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/file/video/ad/upload/:
+  /open_api/v1.3/file/video/ad/upload:
     post:
       tags:
       - Assets - Video
@@ -736,7 +736,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/file/image/ad/search/:
+  /open_api/v1.3/file/image/ad/search:
     get:
       tags:
       - Assets - Image
@@ -780,7 +780,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/file/image/ad/info/:
+  /open_api/v1.3/file/image/ad/info:
     get:
       tags:
       - Assets - Image
@@ -809,7 +809,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/file/image/ad/upload/:
+  /open_api/v1.3/file/image/ad/upload:
     post:
       tags:
       - Assets - Image
@@ -860,7 +860,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/identity/get/:
+  /open_api/v1.3/identity/get:
     get:
       tags:
       - Identities
@@ -946,7 +946,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/file/video/ad/update/:
+  /open_api/v1.3/file/video/ad/update:
     post:
       tags:
       - Assets - Video
@@ -976,7 +976,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/file/image/ad/update/:
+  /open_api/v1.3/file/image/ad/update:
     post:
       tags:
       - Assets - Image
@@ -1006,7 +1006,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '500':
           $ref: '#/components/responses/InternalError'
-  /open_api/v1.3/adgroup/budget/update/:
+  /open_api/v1.3/adgroup/budget/update:
     post:
       tags:
       - Ad Groups

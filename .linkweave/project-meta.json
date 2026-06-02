@@ -24,114 +24,119 @@
   ],
   "endpoints": [
     {
-      "path": "/open_api/v1.3/campaign/create/",
+      "path": "/open_api/v1.3/campaign/create",
       "method": "post",
       "operationName": "campaignCreate"
     },
     {
-      "path": "/open_api/v1.3/campaign/get/",
+      "path": "/open_api/v1.3/campaign/get",
       "method": "get",
       "operationName": "campaignGet"
     },
     {
-      "path": "/open_api/v1.3/campaign/update/",
+      "path": "/open_api/v1.3/campaign/update",
       "method": "post",
       "operationName": "campaignUpdate"
     },
     {
-      "path": "/open_api/v1.3/campaign/status/update/",
+      "path": "/open_api/v1.3/campaign/status/update",
       "method": "post",
       "operationName": "campaignStatusUpdate"
     },
     {
-      "path": "/open_api/v1.3/adgroup/create/",
+      "path": "/open_api/v1.3/adgroup/create",
       "method": "post",
       "operationName": "adgroupCreate"
     },
     {
-      "path": "/open_api/v1.3/adgroup/get/",
+      "path": "/open_api/v1.3/adgroup/get",
       "method": "get",
       "operationName": "adgroupGet"
     },
     {
-      "path": "/open_api/v1.3/adgroup/update/",
+      "path": "/open_api/v1.3/adgroup/update",
       "method": "post",
       "operationName": "adgroupUpdate"
     },
     {
-      "path": "/open_api/v1.3/adgroup/status/update/",
+      "path": "/open_api/v1.3/adgroup/status/update",
       "method": "post",
       "operationName": "adgroupStatusUpdate"
     },
     {
-      "path": "/open_api/v1.3/ad/create/",
+      "path": "/open_api/v1.3/adgroup/budget/update",
+      "method": "post",
+      "operationName": "adgroupBudgetUpdate"
+    },
+    {
+      "path": "/open_api/v1.3/ad/create",
       "method": "post",
       "operationName": "adCreate"
     },
     {
-      "path": "/open_api/v1.3/ad/get/",
+      "path": "/open_api/v1.3/ad/get",
       "method": "get",
       "operationName": "adGet"
     },
     {
-      "path": "/open_api/v1.3/ad/update/",
+      "path": "/open_api/v1.3/ad/update",
       "method": "post",
       "operationName": "adUpdate"
     },
     {
-      "path": "/open_api/v1.3/ad/status/update/",
+      "path": "/open_api/v1.3/ad/status/update",
       "method": "post",
       "operationName": "adStatusUpdate"
     },
     {
-      "path": "/open_api/v1.3/identity/get/",
+      "path": "/open_api/v1.3/identity/get",
       "method": "get",
       "operationName": "getIdentities"
     },
     {
-      "path": "/open_api/v1.3/oauth2/advertiser/get/",
-      "method": "get",
-      "operationName": "getAdvertisers"
-    },
-    {
-      "path": "/open_api/v1.3/file/video/ad/search/",
+      "path": "/open_api/v1.3/file/video/ad/search",
       "method": "get",
       "operationName": "searchVideoAssets"
     },
     {
-      "path": "/open_api/v1.3/file/video/ad/info/",
+      "path": "/open_api/v1.3/file/video/ad/info",
       "method": "get",
       "operationName": "getVideoAssetInfo"
     },
     {
-      "path": "/open_api/v1.3/file/video/ad/upload/",
+      "path": "/open_api/v1.3/file/video/ad/upload",
       "method": "post",
       "operationName": "uploadVideoAsset"
     },
     {
-      "path": "/open_api/v1.3/file/video/ad/update/",
+      "path": "/open_api/v1.3/file/video/ad/update",
       "method": "post",
       "operationName": "updateVideoAsset"
     },
     {
-      "path": "/open_api/v1.3/file/image/ad/search/",
+      "path": "/open_api/v1.3/file/image/ad/search",
       "method": "get",
       "operationName": "searchImageAssets"
     },
     {
-      "path": "/open_api/v1.3/file/image/ad/info/",
+      "path": "/open_api/v1.3/file/image/ad/info",
       "method": "get",
       "operationName": "getImageAssetInfo"
     },
     {
-      "path": "/open_api/v1.3/file/image/ad/upload/",
+      "path": "/open_api/v1.3/file/image/ad/upload",
       "method": "post",
       "operationName": "uploadImageAsset"
     },
     {
-      "path": "/open_api/v1.3/file/image/ad/update/",
+      "path": "/open_api/v1.3/file/image/ad/update",
       "method": "post",
       "operationName": "updateImageAsset"
+    },
+    {
+      "path": "/open_api/v1.3/oauth2/advertiser/get",
+      "method": "get",
+      "operationName": "getAdvertisers"
     }
   ]
 }

@@ -296,6 +296,13 @@ type T_AdGroupStatusUpdateBody = {
   allow_partial_success?: Boolean | Null
 }
 
+type T_AdGroupBudgetUpdateBody = {
+  advertiser_id: String,
+  budget_list: @Description(value = "Lista de actualizaciones de presupuesto. Máx. 20 items.")
+  Array<{ adgroup_id: String, budget: @Description(value = "Nuevo presupuesto del ad group.")
+  Float }>
+}
+
 type T_AdCreateBody = {
   advertiser_id: String,
   adgroup_id: @Description(value = "ID del ad group donde se crearán los anuncios.")
@@ -508,6 +515,13 @@ type T_AdGroupStatusUpdateResponse = {
   }
 }
 
+type T_BaseSuccessResponse = {
+  code?: Integer,
+  message?: String,
+  request_id?: String,
+  data?: Object | Null
+}
+
 type T_AdCreativeCreate = T_AdCreativeBase
 
 type T_AdCreateResponse = {
@@ -564,16 +578,6 @@ type T_IdentityGetResponse = {
   }
 }
 
-type T_AdvertiserGetResponse = {
-  code?: Integer,
-  message?: String,
-  request_id?: String,
-  data?: {
-    list?: @Description(value = "Lista de advertisers autorizados.")
-    Array<T_AdvertiserInfo>
-  }
-}
-
 type T_VideoAssetSearchResponse = {
   code?: Integer,
   message?: String,
@@ -618,13 +622,6 @@ type T_VideoUploadResponse = {
   }
 }
 
-type T_BaseSuccessResponse = {
-  code?: Integer,
-  message?: String,
-  request_id?: String,
-  data?: Object | Null
-}
-
 type T_ImageAssetSearchResponse = {
   code?: Integer,
   message?: String,
@@ -659,6 +656,16 @@ type T_ImageUploadResponse = {
     format?: String,
     url?: String,
     signature?: String
+  }
+}
+
+type T_AdvertiserGetResponse = {
+  code?: Integer,
+  message?: String,
+  request_id?: String,
+  data?: {
+    list?: @Description(value = "Lista de advertisers autorizados.")
+    Array<T_AdvertiserInfo>
   }
 }
 
@@ -866,27 +873,6 @@ type T_IdentityInfo = {
   Integer
 }
 
-type T_AdvertiserInfo = {
-  advertiser_id?: @Description(value = "ID del advertiser.")
-  String,
-  advertiser_name?: @Description(value = "Nombre de la cuenta del advertiser.")
-  String,
-  timezone?: @Description(value = "Zona horaria de la cuenta. Formato IANA.")
-  String,
-  currency?: @Description(value = "Moneda de la cuenta (ISO 4217).")
-  String,
-  status?: @Description(value = "Estado de la cuenta.")
-  "STATUS_ENABLE" | "STATUS_DISABLE" | "STATUS_PUNISH",
-  country?: @Description(value = "País de la cuenta (ISO 3166-1 alpha-2).")
-  String,
-  industry?: @Description(value = "Industria o categoría del advertiser.")
-  String,
-  description?: @Description(value = "Descripción del advertiser.")
-  String,
-  create_time?: @Description(value = "Timestamp Unix de creación de la cuenta.")
-  Integer
-}
-
 type T_VideoAssetInfo = {
   video_id?: @Description(value = "ID único del video asset.")
   String,
@@ -948,6 +934,27 @@ type T_ImageAssetInfo = {
   create_time?: @Description(value = "Timestamp Unix de creación.")
   Integer,
   modify_time?: @Description(value = "Timestamp Unix de última modificación.")
+  Integer
+}
+
+type T_AdvertiserInfo = {
+  advertiser_id?: @Description(value = "ID del advertiser.")
+  String,
+  advertiser_name?: @Description(value = "Nombre de la cuenta del advertiser.")
+  String,
+  timezone?: @Description(value = "Zona horaria de la cuenta. Formato IANA.")
+  String,
+  currency?: @Description(value = "Moneda de la cuenta (ISO 4217).")
+  String,
+  status?: @Description(value = "Estado de la cuenta.")
+  "STATUS_ENABLE" | "STATUS_DISABLE" | "STATUS_PUNISH",
+  country?: @Description(value = "País de la cuenta (ISO 3166-1 alpha-2).")
+  String,
+  industry?: @Description(value = "Industria o categoría del advertiser.")
+  String,
+  description?: @Description(value = "Descripción del advertiser.")
+  String,
+  create_time?: @Description(value = "Timestamp Unix de creación de la cuenta.")
   Integer
 }
 
